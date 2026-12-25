@@ -1,0 +1,140 @@
+<!doctype html>
+<script src="https://replit.com/public/js/repl-auth-v2.js"></script>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title data-translate="Home">Home</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="shortcut icon" href="radioassets/Loonie.png">
+    <link rel="stylesheet" href="style.css">
+  </head>
+<script src="https://replit.com/public/js/repl-auth-v2.js"></script>
+  <body class="home-page">
+    <audio id="background-music" loop>
+      <source src="radioassets/sunkensilhouettes.mp3" type="audio/mpeg">
+    </audio>
+    <nav class="navbar navbar-expand-lg bg-body-tertiary">
+      <div class="container-fluid">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <span data-translate="Menu">Menu</span>
+              </a>
+              <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="home.html" data-translate="Home">Home</a></li>
+                <li><a class="dropdown-item" href="hub.html" data-translate="Hub">Hub</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="settings.html" data-translate="Settings">Settings</a></li>
+              </ul>
+            </li>
+          </ul>
+          <div class="creator-container d-flex align-items-center me-3" style="position: relative;">
+            <div id="usernameDisplay" class="me-2" style="max-width: 150px;"></div>
+            <a href="https://guns.lol/crancer12" class="btn btn-sm btn-outline-secondary me-2" data-translate="Creator's Page">Creator's Page</a>
+            <img src="radioassets/この恋に気づいて.jpg" alt="Creator's Image" class="creator-image">
+          </div>
+        </div>
+      </div>
+    </nav>
+    <img src="radioassets/彼女フェイス.png" class="background-img" id="random-background">
+    <div class="particle-wrapper">
+      <canvas id="particle-canvas"></canvas>
+      <div class="parallax-container">
+        <div id="snow-layer"></div>
+        
+        <img src="full-moon-png-6.png" class="parallax-layer moon" id=moon data-speed="0.8">
+        <img src="sakura-blossom.png" id="sakura-tree" class="parallax-layer" data-speed="0.1">
+        <img src="sakura-petals.gif" class="sakura-bg sakura-petals parallax-layer" data-speed="0.2">
+        <img src="sakura-leaves.gif" class="sakura-bg sakura-leaves parallax-layer" data-speed="0.3">
+      </div>
+    </div>
+    <div class="center-page">
+      <h1 data-translate="Welcome to Crancer's website!">Welcome to Crancer's website!</h1>
+    </div>
+    <div class="home-scroll-hint" id="home-scroll-hint">
+      <span data-translate="Scroll down to explore">Scroll down to explore</span>
+      <span class="home-scroll-arrow" aria-hidden="true">⌄</span>
+    </div>
+    <section class="home-about-section" aria-labelledby="home-about-heading">
+      <div class="home-about-card" data-scroll-reveal>
+        <h2 id="home-about-heading" data-translate="more coming on this page about me!">more coming on this page about me!</h2>
+        <p data-translate="This space is still taking shape. Personal notes, projects, and experiments will appear here over time.">This space is still taking shape. Personal notes, projects, and experiments will appear here over time.</p>
+      </div>
+    </section>
+    <script src="translations.js"></script>
+    <script src="script.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="settinginfo.js"></script>
+    <script>
+      const currentUser = localStorage.getItem("currentUser");
+      if (currentUser) {
+        document.getElementById("usernameDisplay").textContent = currentUser;
+      } else {
+        window.location.href = "login.html"; // Redirect if not logged in
+      }
+
+      // Background music
+      const backgroundMusic = document.getElementById("background-music");
+      backgroundMusic.volume = 1;
+      backgroundMusic.play().catch(error => {
+          // Attempt playback after the user's first interaction
+          const startMusic = () => {
+              backgroundMusic.play();
+              document.removeEventListener("click", startMusic);
+              document.removeEventListener("keydown", startMusic);
+          };
+          document.addEventListener("click", startMusic);
+          document.addEventListener("keydown", startMusic);
+      });
+
+      // Random background image selector
+      const backgroundImages = [
+          "radioassets/彼女フェイス.png",
+          "radioassets/ou3lei6waa4.png",
+          "radioassets/background3.jpg",
+          "radioassets/background4.png"
+      ];
+
+      // Select a random background
+      let previousBackground = sessionStorage.getItem("previousBackground");
+      let availableBackgrounds = backgroundImages.filter(
+          image => image !== previousBackground
+      );
+
+      const randomIndex = Math.floor(Math.random() * availableBackgrounds.length);
+      const selectedBackground = availableBackgrounds[randomIndex];
+
+      document.getElementById("random-background").src = selectedBackground;
+      sessionStorage.setItem("previousBackground", selectedBackground);
+
+      // Apply the selected background
+      document.getElementById("random-background").src = backgroundImages[randomIndex];
+
+      const aboutCard = document.querySelector('[data-scroll-reveal]');
+      const updateScrollHint = () => {
+        document.body.classList.toggle('has-scrolled', window.scrollY > 24);
+      };
+      window.addEventListener('scroll', updateScrollHint, { passive: true });
+      updateScrollHint();
+
+      if ('IntersectionObserver' in window && aboutCard) {
+        aboutCard.classList.add('is-pending');
+        const aboutObserver = new IntersectionObserver(entries => {
+          if (entries.some(entry => entry.isIntersecting)) {
+            aboutCard.classList.add('is-visible');
+            aboutObserver.disconnect();
+          }
+        }, { threshold: 0.25 });
+        aboutObserver.observe(aboutCard);
+      } else {
+        aboutCard?.classList.add('is-visible');
+      }
+    </script>
+    <script src="click-effects.js"></script>
+  </body>
+</html>

@@ -1,0 +1,4148 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title data-translate="Radio Application">Radio Application</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="style.css">
+    <link rel="shortcut icon" href="radioassets/Loonie.png">
+    <style>
+      /* Glass panel for the song details, with colors supplied by the active site theme. */
+      .song-details {
+        --music-panel-gloss: rgba(255, 255, 255, 0.025);
+        --music-panel-border: rgba(255, 255, 255, 0.2);
+        --music-panel-highlight: rgba(244, 157, 195, 0.3);
+        --music-panel-text: #faf6fb;
+        --music-panel-muted: rgba(250, 246, 251, 0.68);
+        --music-panel-rule: rgba(255, 255, 255, 0.14);
+        --music-control-bg: rgba(0, 0, 0, 0.2);
+        --music-menu-bg: rgba(24, 20, 31, 0.96);
+        --music-accent: #e47fa5;
+        display: none;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-10px) scale(0.99);
+        transform-origin: top center;
+        transition: opacity 220ms ease, transform 220ms ease, visibility 0s linear 220ms;
+        width: min(780px, calc(100% - 2rem));
+        max-height: min(72vh, 720px);
+        overflow-y: auto;
+        scrollbar-gutter: stable;
+        margin: 1.5rem auto 3rem;
+        padding: clamp(0.85rem, 2.4vw, 1.4rem);
+        position: relative;
+        isolation: isolate;
+        color: var(--music-panel-text);
+        background-color: transparent;
+        background-image: linear-gradient(135deg, var(--music-panel-gloss), transparent 58%);
+        border: 1px solid var(--music-panel-border);
+        border-radius: 22px;
+        box-shadow: 0 18px 48px rgba(0, 0, 0, 0.24), inset 0 1px rgba(255, 255, 255, 0.24);
+        -webkit-backdrop-filter: blur(2px) saturate(125%);
+        backdrop-filter: blur(2px) saturate(125%);
+        scrollbar-width: thin;
+      }
+
+      .song-details.is-open {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0) scale(1);
+        transition: opacity 220ms ease, transform 220ms ease, visibility 0s;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .song-details,
+        .song-details.is-open { transition: none; }
+      }
+
+      .song-details::before {
+        content: "";
+        position: absolute;
+        inset: 0 12% auto;
+        height: 1px;
+        z-index: -1;
+        background: linear-gradient(90deg, transparent, var(--music-panel-highlight), transparent);
+      }
+
+      .light-theme .song-details {
+        --music-panel-gloss: rgba(255, 255, 255, 0.04);
+        --music-panel-border: rgba(46, 63, 88, 0.18);
+        --music-panel-highlight: rgba(0, 123, 255, 0.3);
+        --music-panel-text: #263044;
+        --music-panel-muted: rgba(38, 48, 68, 0.64);
+        --music-panel-rule: rgba(38, 48, 68, 0.13);
+        --music-control-bg: rgba(255, 255, 255, 0.48);
+        --music-menu-bg: rgba(248, 250, 255, 0.98);
+        --music-accent: #007bff;
+      }
+
+      .black-hole-theme .song-details {
+        --music-panel-gloss: rgba(255, 255, 255, 0.02);
+        --music-panel-border: rgba(220, 220, 230, 0.17);
+        --music-panel-highlight: rgba(220, 220, 230, 0.25);
+        --music-panel-text: #f0f0f2;
+        --music-panel-muted: rgba(240, 240, 242, 0.64);
+        --music-panel-rule: rgba(220, 220, 230, 0.13);
+        --music-menu-bg: rgba(20, 20, 24, 0.97);
+        --music-accent: #bcbcc8;
+      }
+
+      .crimson-moon-theme .song-details {
+        --music-panel-gloss: rgba(255, 93, 112, 0.025);
+        --music-panel-border: rgba(255, 111, 128, 0.24);
+        --music-panel-highlight: rgba(255, 89, 112, 0.36);
+        --music-panel-text: #fff4f5;
+        --music-panel-muted: rgba(255, 235, 238, 0.7);
+        --music-panel-rule: rgba(255, 162, 173, 0.17);
+        --music-menu-bg: rgba(47, 10, 20, 0.97);
+        --music-accent: #ff596f;
+      }
+
+      .sakura-blossom-theme .song-details {
+        --music-panel-gloss: rgba(255, 255, 255, 0.045);
+        --music-panel-border: rgba(177, 75, 123, 0.22);
+        --music-panel-highlight: rgba(230, 105, 160, 0.34);
+        --music-panel-text: #652b49;
+        --music-panel-muted: rgba(101, 43, 73, 0.68);
+        --music-panel-rule: rgba(156, 62, 105, 0.16);
+        --music-control-bg: rgba(255, 255, 255, 0.45);
+        --music-menu-bg: rgba(255, 242, 249, 0.98);
+        --music-accent: #e669a0;
+      }
+
+      .midnight-blues-theme .song-details {
+        --music-panel-gloss: rgba(110, 195, 255, 0.03);
+        --music-panel-border: rgba(102, 191, 255, 0.22);
+        --music-panel-highlight: rgba(78, 174, 255, 0.38);
+        --music-panel-text: #eff8ff;
+        --music-panel-muted: rgba(222, 240, 255, 0.68);
+        --music-panel-rule: rgba(125, 196, 255, 0.17);
+        --music-menu-bg: rgba(7, 24, 44, 0.97);
+        --music-accent: #4eaaff;
+      }
+
+      .song-details .song-info-table {
+        --bs-table-bg: transparent;
+        --bs-table-color: var(--music-panel-text);
+        --bs-table-border-color: var(--music-panel-rule);
+        width: 100%;
+        margin: 0;
+        color: var(--music-panel-text);
+        border-collapse: separate;
+        border-spacing: 0;
+      }
+
+      .song-details .song-info-table > tbody > tr > * {
+        padding: 0.7rem 0.9rem;
+        color: var(--music-panel-text);
+        background: transparent;
+        border: 0;
+        border-bottom: 1px solid var(--music-panel-rule);
+        vertical-align: middle;
+      }
+
+      .song-details .song-info-table > tbody > tr:has(> td:empty),
+      .song-details .song-info-table > tbody > tr:has(> td > strong:empty),
+      .song-details .song-info-table > tbody > tr:has(> td > a:empty),
+      .song-details .song-info-table > tbody > tr:has(> td > img[hidden]) {
+        display: none;
+      }
+
+      .song-details .song-info-table > tbody > tr:first-child > td {
+        padding: 0.25rem 1rem 0.75rem;
+        border-bottom: 0;
+      }
+
+      .song-details .song-info-table > tbody > tr:first-child img {
+        width: clamp(88px, 12vw, 116px) !important;
+        height: clamp(88px, 12vw, 116px);
+        object-fit: cover;
+        border: 1px solid var(--music-panel-border);
+        border-radius: 0;
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28), 0 0 26px var(--music-panel-highlight);
+      }
+
+      .song-details .song-info-table > tbody > tr:nth-child(2) > td {
+        padding: 0.1rem 1rem 0.9rem;
+        color: var(--music-panel-text);
+        border-bottom: 1px solid var(--music-panel-rule);
+        font-size: clamp(1.25rem, 2.5vw, 1.65rem);
+        font-weight: 700;
+        line-height: 1.2;
+      }
+
+      .song-details .song-info-table th,
+      .song-details .song-slider label {
+        color: var(--music-panel-muted);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .song-details .song-info-table th { width: 128px; white-space: nowrap; }
+      .song-details .song-info-table tr:last-child > * { border-bottom: 0; }
+
+      .song-details #audioPlayer {
+        width: min(100%, 520px);
+        height: 42px;
+        accent-color: var(--music-accent, #e47fa5);
+      }
+
+      .song-details .audio-wrapper { display: flex; align-items: center; flex-wrap: wrap; gap: 0.8rem; }
+      .song-details .audio-buttons { gap: 0.45rem; }
+
+      .song-details .audio-wrapper button {
+        width: 38px;
+        height: 38px;
+        color: var(--music-panel-text);
+        background: var(--music-control-bg);
+        border: 1px solid var(--music-panel-border);
+        box-shadow: none;
+      }
+
+      .song-details .audio-wrapper button:hover {
+        background: var(--music-panel-highlight);
+        transform: translateY(-2px);
+      }
+
+      /* Visualizer container at the bottom of the screen */
+      #visualizer {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        max-height: 500px;
+        height: auto;
+        background-color: transparent;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-evenly;
+        padding: 10px;
+      }
+
+      /* Default Bar Style */
+      .bar {
+        width: 12px;
+        height: auto;
+        margin: 0 1px;
+        background: linear-gradient(to top, #8b0000, #470000); /* Dark red gradient */
+        box-shadow: 0 0 10px rgba(255, 69, 0, 0.7); /* Glowing effect */
+      }
+
+      /* Black Hole Theme */
+      .black-hole-theme .bar {
+        background: linear-gradient(to top, #000000, #434343); /* Black gradient */
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.7); /* Dimmer glow effect */
+      }
+
+      /* Crimson Moon Theme */
+      .crimson-moon-theme .bar {
+        background: linear-gradient(to top, #8b0000, #ff4500); /* Crimson gradient */
+        box-shadow: 0 0 10px rgba(255, 69, 0, 0.7); /* Glowing orange-red effect */
+      }
+
+      /* Sakura Blossom Theme */
+      .sakura-blossom-theme .bar {
+        background: linear-gradient(to top, #ffb7c5, #ff8c94); /* Soft pink gradient */
+        box-shadow: 0 0 10px rgba(255, 105, 180, 0.7); /* Soft glowing effect */
+      }
+
+      /* Midnight Blues Theme */
+      .midnight-blues-theme .bar {
+        background: linear-gradient(to top, #003366, #1a73e8); /* Deep blue gradient */
+        box-shadow: 0 0 10px rgba(25, 25, 112, 0.7); /* Subtle blue glow */
+      }
+
+      /* Song search and selection share the panel's theme-aware glass treatment. */
+      .song-slider {
+        display: grid;
+        gap: 0.55rem;
+        margin-top: 0.45rem;
+        padding: 0.7rem 0.4rem 0.1rem;
+        border-top: 1px solid var(--music-panel-rule);
+      }
+
+      .song-slider label {
+        margin: 0;
+      }
+
+      .song-details .song-slider .form-control,
+      .song-details .song-slider .form-select {
+        min-height: 46px;
+        color: var(--music-panel-text);
+        background-color: var(--music-control-bg);
+        border: 1px solid var(--music-panel-border);
+        border-radius: 12px;
+        box-shadow: none;
+      }
+
+      .song-details .song-slider .form-control::placeholder { color: var(--music-panel-muted); }
+
+      .song-details .song-slider .form-control:focus,
+      .song-details .song-slider .form-select:focus {
+        border-color: var(--music-panel-highlight);
+        box-shadow: 0 0 0 3px var(--music-panel-highlight);
+      }
+
+      .song-details .track-select-wrap { position: relative; }
+
+      .song-details .track-select-wrap > #songSelect {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        clip-path: inset(50%);
+        border: 0;
+      }
+
+      .song-details .track-select-trigger {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        width: 100%;
+        min-height: 54px;
+        padding: 0.65rem 1rem;
+        color: var(--music-panel-text);
+        text-align: left;
+        background: var(--music-control-bg);
+        border: 1px solid var(--music-panel-border);
+        border-radius: 14px;
+        box-shadow: none;
+        cursor: pointer;
+        transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+      }
+
+      .song-details .track-select-trigger:hover,
+      .song-details .track-select-wrap.is-open .track-select-trigger {
+        background: var(--music-panel-highlight);
+        border-color: var(--music-panel-highlight);
+      }
+
+      .song-details .track-select-trigger:focus-visible {
+        outline: 0;
+        box-shadow: 0 0 0 3px var(--music-panel-highlight);
+      }
+
+      .song-details .track-select-current { flex: 1 1 auto; min-width: 0; }
+
+      .song-details .track-select-chevron {
+        flex: 0 0 0.6rem;
+        width: 0.6rem;
+        height: 0.6rem;
+        margin: -0.25rem 0.2rem 0 0;
+        border-right: 2px solid var(--music-panel-muted);
+        border-bottom: 2px solid var(--music-panel-muted);
+        transform: rotate(45deg);
+        transition: transform 160ms ease;
+      }
+
+      .song-details .track-select-wrap.is-open .track-select-chevron {
+        margin-top: 0.35rem;
+        transform: rotate(225deg);
+      }
+
+      .song-details .track-menu {
+        position: absolute;
+        top: calc(100% + 0.45rem);
+        right: 0;
+        left: 0;
+        z-index: 20;
+        display: none;
+        max-height: min(52vh, 420px);
+        overflow-y: auto;
+        padding: 0.4rem;
+        background: var(--music-menu-bg);
+        border: 1px solid var(--music-panel-border);
+        border-radius: 16px;
+        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.34), inset 0 1px rgba(255, 255, 255, 0.12);
+        -webkit-backdrop-filter: blur(22px) saturate(150%);
+        backdrop-filter: blur(22px) saturate(150%);
+        scrollbar-width: thin;
+      }
+
+      .song-details::-webkit-scrollbar { width: 8px; }
+      .song-details .track-menu::-webkit-scrollbar { width: 7px; }
+
+      .song-details .track-select-wrap.is-open .track-menu { display: block; }
+
+      .song-details .track-artist-group + .track-artist-group {
+        margin-top: 0.35rem;
+        padding-top: 0.45rem;
+        border-top: 1px solid var(--music-panel-rule);
+      }
+
+      .song-details .track-artist-heading {
+        padding: 0.45rem 0.75rem 0.35rem;
+        color: var(--music-panel-muted);
+        font-size: 0.7rem;
+        font-weight: 800;
+        letter-spacing: 0.11em;
+        line-height: 1.35;
+        text-transform: uppercase;
+      }
+
+      .song-details .track-option {
+        display: block;
+        width: 100%;
+        padding: 0.65rem 0.75rem;
+        color: var(--music-panel-text);
+        text-align: left;
+        background: transparent;
+        border: 0;
+        border-radius: 11px;
+        box-shadow: none;
+        cursor: pointer;
+      }
+
+      .song-details .track-option:hover,
+      .song-details .track-option:focus-visible,
+      .song-details .track-option[aria-selected="true"] {
+        color: var(--music-panel-text);
+        background: var(--music-panel-highlight);
+        outline: 0;
+        box-shadow: none;
+      }
+
+      .song-details .track-option-title,
+      .song-details .track-option-meta { display: block; }
+      .song-details .track-option-title { font-weight: 700; line-height: 1.3; }
+      .song-details .track-option-meta { margin-top: 0.18rem; color: var(--music-panel-muted); font-size: 0.78rem; line-height: 1.35; }
+
+      .song-details .track-select-trigger .track-option-meta {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      @media (max-width: 620px) {
+        .song-details { width: calc(100% - 1rem); padding: 0.8rem 0.65rem; border-radius: 18px; }
+        .song-details .song-info-table > tbody > tr:nth-child(n + 3) { display: grid; grid-template-columns: 1fr; }
+        .song-details .song-info-table > tbody > tr > * { width: 100%; padding: 0.55rem 0.7rem; }
+        .song-details .song-info-table > tbody > tr > th { padding-bottom: 0.1rem; }
+        .song-details .song-info-table > tbody > tr > td { padding-top: 0.15rem; }
+        .song-details #audioPlayer { width: 100%; }
+      }
+
+      .song-options {
+        display: none;
+        padding: 10px;
+        margin-top: 10px;
+        background-color: #f8f9fa;
+        border-radius: 5px;
+      }
+
+      /* Styling for the song select slider */
+      .song-options select {
+        width: 100%;
+        padding: 10px;
+        font-size: 16px;
+      }
+
+      #songBackground {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0;
+        transition: opacity 1s ease;
+        pointer-events: none;
+        z-index: -1;
+    }
+    </style>
+    <!-- Select2 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg bg-body-tertiary">
+      <div class="container-fluid">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <span data-translate="Menu">Menu</span>
+              </a>
+              <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="home.html" data-translate="Home">Home</a></li>
+                <li><a class="dropdown-item" href="hub.html" data-translate="Hub">Hub</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="settings.html" data-translate="Settings">Settings</a></li>
+              </ul>
+            </li>
+          </ul>
+          <div class="creator-container" style="position: relative; display: inline-block;">
+            <div id="usernameDisplay" class="me-2"></div> <!-- Username display -->
+            <a href="https://guns.lol/crancer12" class="btn btn-sm btn-outline-secondary me-2" data-translate="Creator's Page">Creator's Page</a>
+            <img src="radioassets/この恋に気づいて.jpg" alt="Creator's Image" class="creator-image">
+          </div>
+        </div>
+      </div>
+    </nav>
+    <button id="rhythm-game-toggle" class="btn btn-primary" type="button" aria-pressed="false" data-translate="osu! Mode">osu! Mode</button>
+    <button id="mania-game-toggle" class="btn btn-primary" type="button" aria-pressed="false" data-translate="osu! Mania">osu! Mania</button>
+    <div id="osu-overlay" hidden aria-label="osu! Mode" data-translate-aria-label="osu! Mode">
+      <svg id="osu-connections" aria-hidden="true"></svg>
+      <div id="osu-cursor" aria-hidden="true"></div>
+      <div id="osu-hud" aria-live="polite">
+        <span><span data-translate="Score">Score</span> <b id="osu-score">0</b></span>
+        <span><span data-translate="Combo">Combo</span> <b id="osu-combo">0</b></span>
+        <span><span data-translate="Accuracy">Accuracy</span> <b id="osu-accuracy">100.00%</b></span>
+      </div>
+      <div id="osu-judgements" aria-hidden="true"></div>
+      <section id="osu-results" hidden aria-live="polite">
+        <h2 data-translate="Song Results">Song Results</h2>
+        <div class="osu-result-summary">
+          <span><span data-translate="Grade">Grade</span> <b id="osu-final-grade">—</b></span>
+          <span><span data-translate="Accuracy">Accuracy</span> <b id="osu-final-accuracy">0.00%</b></span>
+          <span><span data-translate="Score">Score</span> <b id="osu-final-score">0</b></span>
+        </div>
+        <svg id="osu-accuracy-chart" viewBox="0 0 600 220" role="img" aria-label="Accuracy throughout the song" data-translate-aria-label="Accuracy throughout the song"></svg>
+        <button id="osu-results-close" class="btn btn-light btn-sm" type="button" data-translate="Close results">Close results</button>
+      </section>
+    </div>
+    <div id="mania-overlay" hidden aria-label="osu! Mania" data-translate-aria-label="osu! Mania">
+      <div id="mania-hud" aria-live="polite">
+        <span><span data-translate="Score">Score</span> <b id="mania-score">0</b></span>
+        <span><span data-translate="Combo">Combo</span> <b id="mania-combo">0</b></span>
+        <span><span data-translate="Accuracy">Accuracy</span> <b id="mania-accuracy">100.00%</b></span>
+        <span class="mania-key-guide" data-translate="D F J K · SPACE">D F J K · SPACE</span>
+      </div>
+      <div id="mania-playfield">
+        <div class="mania-lane" data-key="d"></div>
+        <div class="mania-lane" data-key="f"></div>
+        <div class="mania-lane" data-key="j"></div>
+        <div class="mania-lane" data-key="k"></div>
+        <div id="mania-hit-line"></div>
+      </div>
+      <div id="mania-judgement" aria-live="polite"></div>
+    </div>
+    <div class="container mt-5">
+      <h1 class="text-center" data-translate="Radio Application">Radio Application</h1>
+
+      <!-- Button to show song details -->
+      <button id="songSelectionBtn" class="btn btn-primary" aria-expanded="false" aria-controls="songDetailsPanel" data-translate="Song Selection">Song Selection</button>
+
+      <!-- Song Details Table (empty by default) -->
+      <div id="songDetailsPanel" class="song-details slide-in">
+        <table class="table song-info-table">
+          <tr>
+            <td colspan="2" class="text-center">
+              <img id="songCover" alt="Song Cover" hidden>
+            </td>
+          </tr>
+          <tr>
+            <td colspan="2" class="text-center"><strong id="songTitle"></strong></td>
+          </tr>
+          <tr>
+            <th data-translate="Song:">Song:</th>
+            <td>
+            <div class="audio-wrapper">
+              <audio id="audioPlayer" controls>
+                <source src="" type="audio/mpeg">
+                Your browser does not support the audio element.
+              </audio>
+              <div class="audio-buttons">
+                <button onclick="toggleLoop()">🔁</button>
+                <button onclick="prevTrack()">⏮️</button>
+                <button onclick="nextTrack()">⏭️</button>
+                <button id="randomButton" onclick="randTrack()">🔀</button>
+              </div>
+            </div>
+            </td>
+          </tr>
+          <tr>
+            <th data-translate="Song Length:">Song Length:</th>
+            <td id="songLength"></td>
+          </tr>
+          <tr>
+            <th data-translate="Composer:">Composer:</th>
+            <td id="composer"></td>
+          </tr>
+          <tr>
+            <th data-translate="Album:">Album:</th>
+            <td id="album"></td>
+          </tr>
+        </table>
+        <div class="song-slider">
+          <label for="songSearch" data-translate="Search Songs:">Search Songs:</label>
+          <input type="text" id="songSearch" class="form-control mb-2" placeholder="Search songs, artists, albums, or labels...">
+
+          <label id="songSelectLabel" for="songSelect" data-translate="Choose a Song:">Choose a Song:</label>
+          <div class="track-select-wrap">
+          <select id="songSelect" class="form-select" aria-hidden="true" tabindex="-1">
+            <option value="" selected disabled>-- Select a Song --</option>
+            <option value="song1">CONSTANT CYCLE - Summer Alone</option>
+            <option value="song2">angel of dispair - end of the world</option>
+            <option value="song3">explicit massacre over the body of a dead god - end of the world</option>
+            <option value="song4">Untitled #13 (Super Slowed) - glwzbll</option>
+            <option value="song5">Blood Rushing To My Head - Aeriu Ika</option>
+            <option value="song6">Abendregen - Silentroom × Shun</option>
+            <option value="song7">13 - Astronaut</option>
+            <option value="song8">i hate everything about me - gut spiller</option>
+            <option value="song9">Shadow Is Watching - Sibewest</option>
+            <option value="song10">うっせえわ - Ado</option>
+            <option value="song11">猫叉Master feat.三澤秋 - chrono diver -fragment- (かめりあ's ”crossroads of chrono” remix)</option>
+            <option value="song12">Flashes (Extended Mix) - Dollscythe (Hommarju)</option>
+            <option value="song13">I'm So Happy - Anubasu Anubasu</option>
+            <option value="song14">wutiwant (SLOWD) - saraunh0ly</option>
+            <option value="song15">YOUR NAME - DVRST</option>
+            <option value="song16">Close Eyes - DVRST</option>
+            <option value="song17">The Perfect Girl - Mareux</option>
+            <option value="song18">少女A - 椎名もた</option>
+            <option value="song19">Paranoia - KENTENSHI</option>
+            <option value="song20">メズマライザー - サツキ - 初音ミク＆重音テト</option>
+            <option value="song21">Demise - Kobaryo (& as blaxervant)</option>
+            <option value="song22">U-0 - Kobaryo (As Srezcat)</option>
+            <option value="song23">Breath of the Clear Stream - Kobaryo (& as Srezcat)</option>
+            <option value="song24">Reveil - Ym1024</option>
+            <option value="song25">Magic - Nhato</option>
+            <option value="song26">youre killing me - Astrophysics</option>
+            <option value="song27">shadow being - Astrophysics</option>
+            <option value="song28">sweet, soft and lonely! - Astrophysics</option>
+            <option value="song29">Ryona - Sewerslvt</option>
+            <option value="song30">whatever - Sewerslvt</option>
+            <option value="song31">Pretty Cvnt - Sewerslvt</option>
+            <option value="song32">Newlove - Sewerslvt</option>
+            <option value="song33">Mr. Kill Myself - Sewerslvt</option>
+            <option value="song34">Psychosis - Sewerslvt</option>
+            <option value="song35">MAKE ME SAD - Sewerslvt</option>
+            <option value="song36">Self Destruction Worldwide Broadcast - Sewerslvt</option>
+            <option value="song37">all the joy In life was gone once you left - Sewerslvt</option>
+            <option value="song38">blissful overdose - Sewerslvt</option>
+            <option value="song39">inertia status - Sewerslvt</option>
+            <option value="song40">the last thing she sent me - Sewerslvt</option>
+            <option value="song41">borderline - Sewerslvt</option>
+            <option value="song42">sick, twisted, demented - Sewerslvt</option>
+            <option value="song43">her - Sewerslvt</option>
+            <option value="song44">Lvstlove - Sewerslvt</option>
+            <option value="song45">anybody can find love (except you.) - hkmori</option>
+            <option value="song46">Drive Forever (Remix) - T3NZU</option>
+            <option value="song47">D R I V E  F O R E V E R - Nightshift TV</option>
+            <option value="song48">Drive Forever - Nightshift TV</option>
+            <option value="song49">Memory Reboot - VØJ & Narvent</option>
+            <option value="song50">Euphoria - VØJ, Narvent, KoruSe</option>
+            <option value="song51">Beach Song - Beach House</option>
+            <option value="song52">Cascading Emotions - Joshka</option>
+            <option value="song53">tout est bien (Sein zum Tode) - Betwixt & Between</option>
+            <option value="song54">Alone - DJAW</option>
+            <option value="song55">Damage - Yem</option>
+            <option value="song56">Bury the Light - Casey Edwards</option>
+            <option value="song57">馬鹿みたい (Kiryu ver) - Kazuma Kiryu</option>
+            <option value="song58">Re_Construct - Zekk</option>
+            <option value="song59">Keraunos - Siromaru</option>
+            <option value="song60">Zephyros - xi</option>
+            <option value="song61">Blue Zenith - xi</option>
+            <option value="song62">Dreadnought - xi</option>
+            <option value="song63">Hydrogen - Jake Chudnow</option>
+            <option value="song64">Song - Jake Chudnow</option>
+            <option value="song65">Flan - Jake Chudnow</option>
+            <option value="song66">Carlin Dream - Jake Chudnow</option>
+            <option value="song67">Shona - Jake Chudnow</option>
+            <option value="song68">Atlas - Jake Chudnow</option>
+            <option value="song69">Whimsical (DJ Toenail Ambulance Beat) - slushire</option>
+            <option value="song70">終末のリチェルカーレ - YouFulca</option>
+            <option value="song71">愛♡スクリ～ム！ - AiScReam</option>
+            <option value="song72">Lifeworld - Helblinde</option>
+            <option value="song73">Daydream Syndrome - 藤原鞠菜</option>
+            <option value="song74">Love is War - Helblinde</option>
+            <option value="song75">Memoria Reborn - Helblinde</option>
+            <option value="song76">Just Believe - 高橋なな</option>
+            <option value="song77">Shihen - DJ Sharpnel</option>
+            <option value="song78">「恋愛サーキュレーション」歌ってみた　-　花澤香菜</option>
+            <option value="song79">썸 - 소유</option>
+            <option value="song80">Stay With Me - 松原みき</option>
+            <option value="song81">虚妄の恋人 - Unlucky Morpheus</option>
+            <option value="song82">Black Pentagram - Unlucky Morpheus</option>
+            <option value="song83">Change of Generation - Unlucky Morpheus</option>
+            <option value="song84">Selfish High Heels - Yung Bae</option>
+            <option value="song85">Dress Down - 秋元薫</option>
+            <option value="song86">我がままなハイヒール - 秋元薫</option>
+            <option value="song87">Unravel - TK from 凛として時雨</option>
+            <option value="song88">Wieża radości, wieża samotności - Sztywny Pal Azji</option>
+            <option value="song89">Innocent Azure - kuro</option>
+            <option value="song90">Valley of Voices - 黒皇帝</option>
+            <option value="song91">Unwelcome School - Mitsukiyo</option>
+            <option value="song92">狼之主 - 塞壬唱片-MSR</option>
+            <option value="song93">Fading Sky - 塞壬唱片-MSR</option>
+            <option value="song94">Operation Dawnseeker - 塞壬唱片-MSR</option>
+            <option value="song95">Crossing Delta - T+Pazolite & ginkiha & Hommarju</option>
+            <option value="song96">CENSORED!! - T+Pazolite</option>
+            <option value="song97">OVERREV - T+Pazolite</option>
+            <option value="song98">Cheatreal - T+Pazolite</option>
+            <option value="song99">Stratum - Mittsies</option>
+
+            <option value="song103">Ventus - Mittsies</option>
+            <option value="song104">Lustrum - Mittsies</option>
+            <option value="song108">Stratum (Filthy House Remix) - Mittsies</option>
+            <option value="song110">Celestial Smacktalk - Mittsies</option>
+            <option value="song112">Gravity - Mittsies</option>
+            <option value="song129">Apropos - Mittsies</option>
+            <option value="song131">Morningstar - Mittsies</option>
+            <option value="song133">Epitomize - Mittsies</option>
+            <option value="song137">Morningstar (VIP) - Mittsies</option>
+            <option value="song140">Vitality - Mittsies</option>
+            <option value="song141">Ventus (VIP) - Mittsies</option>
+            <option value="song144">Alchemy - Mittsies</option>
+            <option value="song145">Titanium - Mittsies</option>
+            <option value="song149">Full Moon, Full Life - 高橋あず美</option>
+            <option value="song150">It's Going Down Now - 高橋あず美</option>
+            <option value="song151">VIDEO GIRL - Wienners</option>
+            <option value="song152">Corruption - 3r2</option>
+            <option value="song153">Bastard of Hardcore (Remaster) - Team Grimoire</option>
+            <option value="song154">Cathedrarhythm - Team Grimoire</option>
+            <option value="song155">Gespenst - Team Grimoire</option>
+            <option value="song156">Schadenfreude - Team Grimoire</option>
+            <option value="song157">Shazai - Roughsketch</option>
+            <option value="song158">Aegleseeker (Afterworld) - Silentroom × Frums</option>
+            <option value="song159">Grievous Lady - Team Grimoire</option>
+            <option value="song160">Trappola Bewitching - Gmtn. (Gumtune)</option>
+            <option value="song161">furioso melodia - Gmtn. (Gumtune)</option>
+            <option value="song162">絶対なる殷賑の因果律 - Gmtn. (Gumtune)</option>
+            <option value="song163">Grimoire of Darkness - Team Grimoire</option>
+            <option value="song164">disperagioia - Gmtn. (Gumtune)</option>
+            <option value="song165">Grimoire of Crimson - Team Grimoire</option>
+            <option value="song166">Pentiment - Nothing But Requiem</option>
+            <option value="song167">Rebellion of Phantom - DJ Myosuke & Gram (DJ Genki)</option>
+            <option value="song168">Sigmund (Requiem) - Gram (DJ Genki)</option>
+            <option value="song169">Yggdrasil - Gram (DJ Genki)</option>
+            <option value="song170">ARCADIA - Gram (DJ Genki)</option>
+            <option value="song171">Siegfried - Juggernaut.</option>
+            <option value="song172">Retaliation - Juggernaut.</option>
+            <option value="song173">Revenant - Juggernaut.</option>
+            <option value="song174">Shinitai-chan - JubyPhonic</option>
+            <option value="song175">シニタイちゃん - Tune Tonic</option>
+            <option value="song176">Bloody Mary - Polsas (Polsas Version)</option>
+            <option value="song177">Gallowdance - lebanon hanover (Fixed Remix)</option>
+            <option value="song178">Interlinked - Lonely Lies</option>
+            <option value="song179">Cosmic Kittens - Convexity & EXZAUST</option>
+            <option value="song180">Cosmic Kittens 2: Quasar Quest - Convexity & EXZAUST</option>
+            <option value="song181">Manifold (Fishcracks Remix) - Convexity & Fishcracks</option>
+            <option value="song182">Manifold - Convexity</option>
+            <option value="song183">LITSAR PEKLA - STXSTN</option>
+            <option value="song184">Nightcall - KAVINSKY</option>
+            <option value="song185">Holly's Necklace - Alon Mor</option>
+            <option value="song186">Paris - Else</option>
+            <option value="song187">particles - Viliam Lane</option>
+            <option value="song188">X-TALI (SLOWED) - MXCCREE</option>
+            <option value="song189">Death Is No More (SLOWED) - BLESSED MANE</option>
+            <option value="song190">Peace and Tranquility - Pascal Michael Stiefel</option>
+            <option value="song191">Collapsing Time Rift - Pascal Michael Stiefel</option>
+            <option value="song192">Clocktowers Beneath The Sea - Pascal Michael Stiefel</option>
+            <option value="song193">Train Rush - Pascal Michael Stiefel</option>
+            <option value="song194">Your Contract Has Expired - Pascal Michael Stiefel</option>
+            <option value="song195">Rush Hour - Pascal Michael Stiefel</option>
+            <option value="song196">FRENTE SLIDE - PHNKR</option>
+            <option value="song197">The Storm - Secession Studios</option>
+            <option value="song198">Godspeed - Audiomachine</option>
+            <option value="song199">Ending Triumph - Zulubo Productions</option>
+            <option value="song200">Portrait of a Blank Slate - Lovejoy</option>
+            <option value="song201">Vortal Combat - Zulubo Productions</option>
+            <option value="song202">Celestia - Exodia</option>
+            <option value="song203">ヤツメ穴 - xxxx</option>
+            <option value="song204">BENiCO - TheCometofLife (JDM OST) - BENiCO</option>
+            <option value="song205">GAS GAS GAS - Manuel</option>
+            <option value="song206">Deja Vu - Dave Rodgers</option>
+            <option value="song207">Reflection - 2ADVANCED</option>
+            <option value="song208">CLIMA LINDO - GXMZ</option>
+            <option value="song209">PIERDO - GXMZ</option>
+            <option value="song210">Keraunos - PlayaPhonk</option>
+            <option value="song211">Live Another Day - Kordhell</option>
+            <option value="song212">GTG - Freddie Dredd</option>
+            <option value="song213">Tick Tock - Joji</option>
+            <option value="song214">ラグトレイン - 稲葉曇</option>
+            <option value="song215">アンチサイクロン - 稲葉曇</option>
+            <option value="song216">ロストアンブレラ - 稲葉曇</option>
+            <option value="song217">ノンユース - 稲葉曇</option>
+            <option value="song218">魔王(World Ender) - sasakure.‌UK × TJ.hangneil</option>
+            <option value="song219">身体は正直だって言ってんの - 式浦躁吾</option>
+            <option value="song220">ラビットホール - DECO*27</option>
+            <option value="song221">モニタリング - DECO*27</option>
+            <option value="song222">モニタリング(Best Friend Remix) - DECO*27</option>
+            <option value="song223">どっちにするの？ - hiroki.</option>
+            <option value="song224">Miku - Anamanaguchi</option>
+            <option value="song225">夜に駆ける - 25時、ナイトコードで</option>
+            <option value="song226">とても痛い痛がりたい - 25時、ナイトコードで</option>
+            <option value="song227">命に嫌われている - 25時、ナイトコードで</option>
+            <option value="song228">ビターチョコデコレーション - 25時、ナイトコードで</option>
+            <option value="song229">ハロ／ハワユ - 25時、ナイトコードで</option>
+            <option value="song230">妄想感傷代償連盟 - 25時、ナイトコードで</option>
+            <option value="song231">ジェヘナ - 25時、ナイトコードで</option>
+            <option value="song232">フォニイ - 25時、ナイトコードで</option>
+            <option value="song233">命ばっかり - 25時、ナイトコードで</option>
+            <option value="song234">とても素敵な六月でした - 25時、ナイトコードで</option>
+            <option value="song235">心做し - 25時、ナイトコードで</option>
+            <option value="song236">神っぽいな - 25時、ナイトコードで</option>
+            <option value="song237">エンヴィーベイビー - 25時、ナイトコードで</option>
+            <option value="song238">マインドブランド - 25時、ナイトコードで</option>
+            <option value="song239">Shadow Shadow - 25時、ナイトコードで</option>
+            <option value="song240">Lexapro Doesn't Work - Sewerslvt</option>
+            <option value="song241">MILITIA - CRIM3S</option>
+            <option value="song242">CHAOS - Æsir</option>
+            <option value="song243">V. - Æsir</option>
+            <option value="song244">CHAOS - Æsir (Normal and Distorted ) + V (Triple Mix) Shinamika Edit Version</option>
+            <option value="song245">Pictured As Perfect and Plus - Frums</option>
+            <option value="song246">HALL - Frums</option>
+            <option value="song247">XNOR XNOR XNOR - Frums</option>
+            <option value="song248">wing - Frums</option>
+            <option value="song249">END OF SYSTEM - Frums</option>
+            <option value="song250">of Ambrosia - Frums</option>
+            <option value="song251">ダイダイダイダイダイキライ - 雨良 Amala</option>
+            <option value="song252">ヒアソビ(feat. 初音ミク) - かめりあ</option>
+            <option value="song253">ヒアソビ(feat. 重音テト) - かめりあ</option>
+            <option value="song254">Bad Apple!! - Alstroemeria Records (東方)</option>
+            <option value="song255">Self vs Self - Pendulum</option>
+            <option value="song256">Nhelv - Silentroom × Shun</option>
+            <option value="song257">Superluminal - ProtoShredanoid</option>
+            <option value="song258">what we did in the desert - eightiesheadachetape</option>
+            <option value="song259">You're Mine - Carpenter Brut</option>
+            <option value="song260">Triple Rush - K-391</option>
+            <option value="song261">モエチャッカファイア - issey, 若山詩音 (エレン・ジョー)</option>
+            <option value="song262">銀河系まで飛んで行け！ - キャンディーズ</option>
+            <option value="song263">ダーリンダンス - かいりきベア</option>
+            <option value="song264">Iceborn - Aoi Sumito</option>
+            <option value="song265">War Cry - 6th</option>
+            <option value="song267">妖 - Betwixt & Between vs. Teranoid</option>
+            <option value="song268">RENATUS - Ginkiha</option>
+            <option value="song269">Bipolar - Mameyudoufu</option>
+            <option value="song270">Bluenation - yaseta</option>
+            <option value="song271">Ordeal - void (Mournfinale)</option>
+            <option value="song272">Aegleseeker, over the Horizon - Silentroom</option>
+            <option value="song273">愛の詩 - LamazeP</option>
+            <option value="song274">Misty Memory (Day verison) - 塞壬唱片-MSR</option>
+            <option value="song275">Effervescence - 塞壬唱片-MSR</option>
+            <option value="song276">Lost in time - K1llbot (ft. Suzu)</option>
+            <option value="song277">NOT CUTE ANYMORE - ILLIT</option>
+            <option value="song278">Two Different Worlds - KoruSe</option>
+            <option value="song279">sustain++; - Mili</option>
+            <option value="song280">Orthocanna (PODA Remix) - Zekk</option>
+            <option value="song281">Paved Garden - T+Pazolite & ginkiha & Hommarju</option>
+            <option value="song282">Jump In - 高橋李依 & 豊崎愛生</option>
+            <option value="song283">More One Night - 水瀬いのり & 久保ユリカ</option>
+            <option value="song284">Just a Boy - DrINsaNE</option>
+            <option value="song285">SNOW FALLS IN NIGHTCITY (BMS Version) - Gmtn. (Gumtune)</option>
+            <option value="song286">825 hp - Exodia</option>
+            <option value="song287">Explosive Heart - 内田彩</option>
+            <option value="song288">勇者 - YOASOBI</option>
+            <option value="song289">晴る - ヨルシカ</option>
+            <option value="song290">あぶく - ヨルシカ</option>
+            <option value="song291">lulu. - Mrs. GREEN APPLE</option>
+            <option value="song292">STYX HELIX - MYTH & ROID</option>
+            <option value="song293">Stay Alive ～Regain～ - 高橋李依</option>
+            <option value="song294">Stay Alive - 高橋李依</option>
+            <option value="song295">承認欲求 - 96neko</option>
+            <option value="song296">世界輪廻 - Unlucky Morpheus</option>
+            <option value="song297">Hope Rewrites - Kobaryo</option>
+            <option value="song298">heart 2 heart - Aiobahn</option>
+            <option value="song299">Lost Desire - Powerless (feat. Sennzai)</option>
+            <option value="song300">Trainwreck of Electro Swing (Remix) - Pascal Michael Stiefel</option>
+            <option value="song301">artefatto vita - Gmtn. (Gumtune)</option>
+            <option value="song302">幸なる旋律 - Gmtn. (Gumtune)</option>
+            <option value="song303">Ender Ember - MYTH & ROID</option>
+            <option value="song304">Voyaging Star's Farewell - Wuthering Waves</option>
+            <option value="song305">восемнадцать - paywall</option>
+            <option value="song306">GGEZ - Naien Nuen & SUGAR</option>
+            <option value="song307">Saving Light - Wuthering Waves</option>
+            <option value="song308">DEMON'S SHOT - Aiobahn</option>
+            <option value="song309">フラジール - 向日葵</option>
+            <option value="song310">～とりぷるばか～ - LamazeP</option>
+            <option value="song311">Wish (Inst.) - 회유리</option>
+            <option value="song312">Homesick - BENZAMIN (Prod. by Primary)</option>
+            <option value="song313">モミアゲヲシャカアゲヲ - ぬゝ</option>
+            <option value="song314">Bring Me Back - Zekk</option>
+            <option value="song315">Sunken Silhouettes - Wuthering Waves OST</option>
+            <option value="song316">Revelation - Silver Palace OST</option>
+          </select>
+          <button type="button" class="track-select-trigger" aria-labelledby="songSelectLabel" aria-haspopup="listbox" aria-expanded="false" aria-controls="trackMenu">
+            <span class="track-select-current">
+              <span class="track-option-title">-- Select a Song --</span>
+              <span class="track-option-meta"></span>
+            </span>
+            <span class="track-select-chevron" aria-hidden="true"></span>
+          </button>
+          <div class="track-menu" id="trackMenu" role="listbox" aria-labelledby="songSelectLabel"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="song-lyrics-overlay" aria-live="polite" aria-atomic="true"></div>
+    <!-- Visualizer bars -->
+    <div id="visualizer">
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+    </div>
+    <div class="particle-wrapper">
+      <canvas id="particle-canvas"></canvas>
+      <div class="parallax-container">
+        <div id="snow-layer"></div>
+
+        <img src="full-moon-png-6.png" class="parallax-layer moon" id=moon data-speed="0.8">
+        <img src="sakura-blossom.png" id="sakura-tree" class="parallax-layer" data-speed="0.1">
+        <img src="sakura-petals.gif" class="sakura-bg sakura-petals parallax-layer" data-speed="0.2">
+        <img src="sakura-leaves.gif" class="sakura-bg sakura-leaves parallax-layer" data-speed="0.3">
+      </div>
+    </div>
+    <div id="black-hole-gif" class="black-hole-gif"></div>
+    <script>
+      // Toggle the visibility of the song details table
+      const songSelectionBtn = document.getElementById('songSelectionBtn');
+      const songDetails = document.querySelector('.song-details');
+      const songSelect = document.getElementById('songSelect');
+      const songOptions = document.getElementById('songOptions');
+      let songDetailsCloseTimer;
+
+      songSelectionBtn.addEventListener('click', () => {
+        window.clearTimeout(songDetailsCloseTimer);
+        const isOpening = !songDetails.classList.contains('active');
+        songDetails.classList.toggle('active', isOpening);
+        songSelectionBtn.setAttribute('aria-expanded', String(isOpening));
+
+        if (isOpening) {
+          songDetails.style.display = 'block';
+          void songDetails.offsetWidth;
+          requestAnimationFrame(() => {
+            if (songDetails.classList.contains('active')) songDetails.classList.add('is-open');
+          });
+        } else {
+          songDetails.classList.remove('is-open');
+          songDetailsCloseTimer = window.setTimeout(() => {
+            if (!songDetails.classList.contains('active')) songDetails.style.display = 'none';
+          }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 240);
+        }
+      });
+
+      // Load and apply theme from localStorage
+      document.addEventListener('DOMContentLoaded', () => {
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme) {
+          document.body.className = '';
+          document.body.classList.add(savedTheme + '-theme');
+        }
+      });
+
+      // Visualizer setup with Web Audio API
+      const audio = document.getElementById('audioPlayer');
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      document.body.appendChild(canvas);
+      const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      const analyser = audioContext.createAnalyser();
+      const source = audioContext.createMediaElementSource(audio);
+
+      source.connect(analyser);
+      analyser.connect(audioContext.destination);
+      analyser.fftSize = 1024;
+      const bufferLength = analyser.frequencyBinCount;
+      const dataArray = new Uint8Array(bufferLength);
+      const previousSpectrum = new Uint8Array(bufferLength);
+      let averageFlux = 0;
+      let averageBass = 0;
+      let lastDetectedBeat = 0;
+      let lastSeekAt = 0;
+      let visualizerRunning = false;
+
+      audio.addEventListener('seeking', () => {
+        lastSeekAt = performance.now();
+      });
+
+      function drawVisualizer() {
+        analyser.getByteFrequencyData(dataArray);
+
+        const moon = document.getElementById('moon');
+        if (moon) {
+          const showMoonEffects = document.body.classList.contains('crimson-moon-theme');
+          const bass = dataArray.slice(1, 21).reduce((sum, value) => sum + value, 0) / (20 * 255);
+          const effects = window.currentSongEffects || {};
+          const pulse = effects.moonPulse ?? 0.8;
+          const glow = effects.moonGlow ?? 22;
+          const now = performance.now();
+          let spectralFlux = 0;
+
+          for (let i = 1; i < 21; i++) {
+            spectralFlux += Math.max(0, dataArray[i] - previousSpectrum[i]) / (20 * 255);
+          }
+
+          const normalizedBass = Math.max(0, Math.min(1, bass));
+          const amplifiedBass = Math.pow(normalizedBass, 3);
+          const compressedBass = 1 - Math.pow(1 - amplifiedBass, 1.5);
+          const visualizerResponse = amplifiedBass * compressedBass;
+          if (showMoonEffects) {
+            moon.style.setProperty('--audio-pulse', `${1 + visualizerResponse * pulse}`);
+          }
+
+          const beatThreshold = Math.max(0.003, averageFlux * 1.3);
+          const bassThreshold = Math.max(0.1, averageBass * 0.85);
+          const isLoudBeat = spectralFlux > beatThreshold && bass > bassThreshold;
+          if (isLoudBeat && now - lastDetectedBeat > 260 && now - lastSeekAt > 500) {
+            lastDetectedBeat = now;
+            window.dispatchEvent(new Event('radioBeat'));
+            if (showMoonEffects) {
+              const ring = document.createElement('div');
+              window.activeMoonPulseRing?.classList.remove('follow-moon');
+              ring.className = 'moon-pulse-ring parallax-layer pulse follow-moon';
+              window.activeMoonPulseRing = ring;
+              ring.dataset.speed = '0.8';
+              const moonPosition = getComputedStyle(moon);
+              ring.style.setProperty('--parallax-x', moonPosition.getPropertyValue('--parallax-x') || '0px');
+              ring.style.setProperty('--parallax-y', moonPosition.getPropertyValue('--parallax-y') || '0px');
+              const bassStrength = Math.max(0, Math.min(1, (bass - bassThreshold) / 0.35));
+              const transientStrength = Math.max(0, Math.min(1, (spectralFlux - beatThreshold) / 0.06));
+              const beatStrength = Math.max(0.12, bassStrength * 0.75 + transientStrength * 0.25);
+              ring.style.setProperty('--pulse-start-scale', (0.6 + beatStrength * 0.5).toFixed(2));
+              ring.style.setProperty('--pulse-end-scale', (1.4 + beatStrength * 2).toFixed(2));
+              ring.style.setProperty('--pulse-opacity', (0.18 + beatStrength * 0.82).toFixed(2));
+              document.querySelector('.parallax-container').appendChild(ring);
+              ring.addEventListener('animationend', () => {
+                ring.remove();
+                if (window.activeMoonPulseRing === ring) window.activeMoonPulseRing = null;
+              }, { once: true });
+            }
+          }
+
+          averageFlux = averageFlux * 0.94 + spectralFlux * 0.06;
+          averageBass = averageBass * 0.985 + bass * 0.015;
+          if (showMoonEffects) {
+            moon.style.filter = `drop-shadow(0 0 ${bass * glow}px rgba(255, 255, 255, ${0.25 + bass * 0.55}))`;
+          }
+        }
+
+        previousSpectrum.set(dataArray);
+
+        const bars = document.querySelectorAll('.bar');
+        const containerHeight = 800;
+
+        for (let i = 0; i < bars.length; i++) {
+          let value = dataArray[i];
+          let normalized = value / 255;
+
+          // Simpler scaling: slightly emphasize small values but not too much
+          let amplifiedLow = Math.pow(normalized, 3);          // boost lows
+          let compressedHigh = 1 - Math.pow(1 - amplifiedLow, 1.5); // compress highs
+          let height = amplifiedLow * compressedHigh * containerHeight;
+          bars[i].style.height = `${height}px`;
+        }
+
+        requestAnimationFrame(drawVisualizer);
+      }
+
+      // Start the visualizer when the audio plays
+      audio.addEventListener('play', () => {
+        audioContext.resume().then(() => {
+          if (visualizerRunning) return;
+          visualizerRunning = true;
+          drawVisualizer();
+        });
+      });
+      
+    </script>
+    <video
+        id="songBackground"
+        muted
+        autoplay
+        loop
+        playsinline
+        preload="auto">
+    </video>
+    <script>
+      // Data for each song
+      const songData = {
+        song1: {
+          title: 'CONSTANT CYCLE',
+          length: '3:12',
+          composer: 'Summer Alone',
+          composerLink: 'https://soundcloud.com/summer_alone',
+          album: 'None',
+          image: 'radioassets/Constant_Cycle_BGM.png',
+          src: 'radioassets/SUMMER_ALONE_-_CONSTANT_CYCLE.mp3.mp3'
+        },
+        song2: {
+          title: 'Angel of dispair',
+          length: '5:15',
+          composer: 'end of the world',
+          composerLink: 'https://www.youtube.com/@end_of_the_world_again',
+          album: 'None',
+          image: 'radioassets/Angel_of_dispair.png',
+          src: 'radioassets/End_of_the_world_-_angel_of_despair.mp3.mp3'
+        },
+        song3: {
+          title: 'explicit massacre over the body of a dead god',
+          length: '3:00',
+          composer: 'end of the world',
+          composerLink: 'https://www.youtube.com/@end_of_the_world_again',
+          album: 'None',
+          image: 'radioassets/Explicit_Massacre_Over_The_Body_Of_a_Dead_God.png',
+          src: 'radioassets/End_of_the_world_-_explicit_massacre_over_the_body_of_a_dead_god.mp3'
+        },
+        song4: {
+          title: 'Untitled #13 (Super Slowed)',
+          length: '3:12',
+          composer: 'glwzbll',
+          composerLink: 'https://www.youtube.com/channel/UC64wCLtJhmlpFomyLbYCp8A',
+          album: 'None',
+          image: 'radioassets/unnamed.jpg',
+          src: 'radioassets/Untitled_13_Super_Slowed.mp3'
+        },
+
+        song5: {
+          title: 'Blood Rushing To My Head',
+          length: '3:19',
+          composer: 'Aeriu Ika',
+          composerLink: 'https://www.youtube.com/channel/UCPHJ5MS10uTRZcx7QtoW-WA',
+          album: 'Blood Rushing To My Head',
+          image: 'radioassets/Blood_rushing_to_my_head_album.png',
+          src: 'radioassets/Blood_Rushing_To_My_Head.mp3.mp3'
+        },
+        song6: {
+          title: '驟雨の狭間',
+          length: '3:47',
+          composer: 'Silentroom × Shun',
+          composerLink: 'https://www.youtube.com/channel/UCPEQ8XPcRQQdPsrNRkuyuAw',
+          album: 'In My Heart',
+          image: 'radioassets/Rainshower.png',
+          src: 'radioassets/Silentroom_x_Shun_-_Rainshower.mp3.mp3',
+          video: 'radioassets/Abendregen.mp4'
+        },
+        song7: {
+          title: '13',
+          length: '3:47',
+          composer: 'Astronaut',
+          composerLink: 'https://www.youtube.com/channel/UCJrW3AvRkrbKToehogakGRg',
+          album: 'None',
+          image: 'radioassets/Astronaut_Apollo_EP.png',
+          src: 'radioassets/Astronaut_-_13.mp3.mp3'
+        },
+        song8: {
+          title: 'i hate everything about me',
+          length: '2:51',
+          composer: 'gut spiller',
+          composerLink: 'https://www.youtube.com/@gutspiller',
+          album: 'None',
+          image: 'radioassets/I_hate_everything_about_me_BGM.png',
+          src: 'radioassets/Gut_spiller_-_i_hate_everything_about_me.mp3.mp3'
+        },
+        song9: {
+          title: 'Shadow Is Watching',
+          length: '3:13',
+          composer: 'Sibewest',
+          composerLink: 'https://www.youtube.com/channel/UChw4kHiqH1LSWo9BDy4Ujmw',
+          album: 'Shadow Is Watching',
+          image: 'radioassets/shadowiswatching.jpg',
+          src: 'radioassets/Shadow_Is_Watching.mp3'
+        },
+        song10: {
+          title: 'うっせえわ',
+          length: '3:22',
+          composer: 'Ado',
+          composerLink: 'https://www.youtube.com/channel/UC5DHwv9N4OQ9AWtKr8YSefw',
+          album: 'うっせえわ',
+          image: 'radioassets/うっせえわ.jpg',
+          src: 'radioassets/【Ado】うっせぇわ.mp3'
+        },
+        song11: {
+          title: '猫叉Master feat.三澤秋 - chrono diver -fragment- (かめりあ_s ”crossroads of chrono” remix)',
+          length: '5:23',
+          composer: '猫叉Master remixed by かめりあ',
+          composerLink: 'https://www.youtube.com/@Cametek.CamelliaOfficial',
+          album: 'beatmania IIDX 22 PENDUAL ORIGINAL SOUNDTRACK VOL.2',
+          image: 'radioassets/IIDX_22_PENDUAL.png',
+          src: 'radioassets/猫叉Master_feat.三澤秋_-chrono_diver _-fragment-_(かめりあ_s_crossroads_of_chrono_remix).mp3'
+        },
+        song12: {
+          title: 'Flashes (Extended Mix)',
+          length: '4:40',
+          composer: 'Dollscythe (Hommarju)',
+          composerLink: 'https://www.youtube.com/channel/UCeM3yBtl23Gve0_Lcytup5Q',
+          album: 'beatmania IIDX 22 PENDUAL ORIGINAL SOUNDTRACK VOL.2',
+          image: 'radioassets/IIDX_22_PENDUAL.png',
+          src: 'radioassets/Flashes.mp3.mp3'
+        },
+        song13: {
+          title: 'I_m So Happy',
+          length: '4:03',
+          composer: 'Anubasu Anubasu (OG by Ryu)',
+          composerLink: 'https://www.youtube.com/channel/UCmhz0f0R3BlRSc_VF2Mg5Vg',
+          album: 'None',
+          image: 'radioassets/.png',
+          src: 'radioassets/I_m_so_Happy.mp3'
+        },
+        song14: {
+          title: 'wutiwant (SLOWD)',
+          length: '1:46',
+          composer: 'saraunh0ly',
+          composerLink: 'https://www.youtube.com/channel/UC-Bo2fmzZvrRLzGD5oynoWg',
+          album: 'None',
+          image: 'radioassets/wutiwant.jpg',
+          src: 'radioassets/wutiwant_(SLOWD).mp3'
+        },
+        song15: {
+          title: 'YOUR NAME',
+          length: '2:23',
+          composer: 'DVRST',
+          composerLink: 'https://www.youtube.com/channel/UCJWUQibZ1DnBb4r4pCCmpGA',
+          album: 'Still Breathing',
+          image: 'radioassets/urname.jpg',
+          src: 'radioassets/DVRST_-_YOUR_NAME.mp3'
+        },
+        song16: {
+          title: 'Close Eyes',
+          length: '2:12',
+          composer: 'DVRST',
+          composerLink: 'https://www.youtube.com/channel/UCJWUQibZ1DnBb4r4pCCmpGA',
+          album: 'Close Eyes',
+          image: 'radioassets/closeeyes.jpg',
+          src: 'radioassets/DVRST_-_Close_Eyes.mp3'
+        },
+        song17: {
+          title: 'The Perfect Girl',
+          length: '2:12',
+          composer: 'Mareux',
+          composerLink: 'https://www.youtube.com/channel/UCbfIHiQtE7dx3jekxGwv4bw',
+          album: 'None',
+          image: 'radioassets/perfectboy.jpg',
+          src: 'radioassets/Mareux_-_The_Perfect_Girl.mp3'
+        },
+        song18: {
+          title: '少女A',
+          length: '2:12',
+          composer: '椎名もた',
+          composerLink: 'https://siinamota.com/',
+          album: '生きる',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/少女A.mp3'
+        },
+        song19: {
+          title: 'Paranoia',
+          length: '1:57',
+          composer: 'KENTENSHI (Sample: 少女A)',
+          composerLink: 'https://www.youtube.com/channel/UC52bahafdsBFd6n7x3jJ1vw',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/paranoia.mp3'
+        },
+        song20: {
+          title: 'メズマライザー',
+          length: '2:37',
+          composer: 'サツキ - 初音ミク＆重音テト',
+          composerLink: 'https://www.youtube.com/@32ki_may',
+          album: 'メズマライザー',
+          image: 'radioassets/mesmerizzler.jpg',
+          src: 'radioassets/mesmerizer.mp3'
+        },
+        song21: {
+          title: 'Demise',
+          length: '5:24',
+          composer: 'Kobaryo (& as blaxervant)',
+          composerLink: 'https://www.youtube.com/channel/UCdOEmZem1Bn_V84wBiFWN6g',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/Kobaryo_-_Demise.mp3'
+        },
+        song22: {
+          title: 'U-0',
+          length: '3:16',
+          composer: 'Kobaryo (As Srezcat)',
+          composerLink: 'https://www.youtube.com/channel/UCdOEmZem1Bn_V84wBiFWN6g',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/Srezcatkobaryo_-_U-0.mp3'
+        },
+        song23: {
+          title: 'Breath of the Clear Stream',
+          length: '3:42',
+          composer: 'Kobaryo (& as Srezcat)',
+          composerLink: 'https://www.youtube.com/channel/UCdOEmZem1Bn_V84wBiFWN6g',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/breath_of_the_clear_stream.mp3'
+        },
+        song24: {
+          title: 'Reveil',
+          length: '5:55',
+          composer: 'Ym1024',
+          composerLink: '',
+          album: 'AD:TRANCE 3',
+          image: 'radioassets/reveil.jpg',
+          src: 'radioassets/reveil.mp3'
+        },
+        song25: {
+          title: 'Magic',
+          length: '5:38',
+          composer: 'Nhato',
+          composerLink: 'https://www.youtube.com/channel/UC8ZRQzRinop90MIrUr5fbaA',
+          album: 'Voodooism',
+          image: 'radioassets/nhatom.jpg',
+          src: 'radioassets/magic.mp3'
+        },
+        song26: {
+          title: 'youre killing me',
+          length: '4:22',
+          composer: 'Astrophysics',
+          composerLink: 'https://www.youtube.com/@Astrophysicsynth',
+          album: 'HOPE LEFT ME',
+          image: 'radioassets/hope_left_me.jpg',
+          src: 'radioassets/Astrophysics_-_youre_killing_me.mp3'
+        },
+        song27: {
+          title: 'shadow being',
+          length: '5:16',
+          composer: 'Astrophysics',
+          composerLink: 'https://www.youtube.com/@Astrophysicsynth',
+          album: 'HOPE LEFT ME',
+          image: 'radioassets/hope_left_me.jpg',
+          src: 'radioassets/Astrophysics_-_shadow_being.mp3'
+        },
+        song28: {
+          title: 'sweet, soft and lonely!',
+          length: '4:22',
+          composer: 'Astrophysics',
+          composerLink: 'https://www.youtube.com/@Astrophysicsynth',
+          album: 'HOPE LEFT ME',
+          image: 'radioassets/hope_left_me.jpg',
+          src: 'radioassets/Astrophysics_-_sweet_soft_and_lonely!.mp3'
+        },
+        song29: {
+          title: 'Ryona',
+          length: '4:40',
+          composer: 'Sewerslvt',
+          composerLink: 'https://www.youtube.com/channel/UCnW2hq-0-3Urmz12oK2z3mQ',
+          album: 'we had good times together, don_t forget that',
+          image: 'radioassets/We_had_good_times_together27t_forget_that.png',
+          src: 'radioassets/Sewerslvt_-_Ryona.mp3.mp3'
+        },
+        song30: {
+          title: 'whatever',
+          length: '4:37',
+          composer: 'Sewerslvt',
+          composerLink: 'https://www.youtube.com/channel/UCnW2hq-0-3Urmz12oK2z3mQ',
+          album: 'we had good times together, don_t forget that',
+          image: 'radioassets/We_had_good_times_together27t_forget_that.png',
+          src: 'radioassets/Sewerslvt_-_whatever.mp3.mp3'
+        },
+        song31: {
+          title: 'Pretty Cvnt',
+          length: '3:40',
+          composer: 'Sewerslvt',
+          composerLink: 'https://www.youtube.com/channel/UCnW2hq-0-3Urmz12oK2z3mQ',
+          album: 'None',
+          image: 'radioassets/.png',
+          src: 'radioassets/sewerpretty.mp3'
+        },
+        song32: {
+          title: 'Newlove',
+          length: '5:59',
+          composer: 'Sewerslvt',
+          composerLink: 'https://www.youtube.com/channel/UCnW2hq-0-3Urmz12oK2z3mQ',
+          album: '',
+          image: 'radioassets/.png',
+          src: 'radioassets/newlove.mp3'
+        },
+        song33: {
+          title: 'Mr. Kill Myself',
+          length: '7:51',
+          composer: 'Sewerslvt',
+          composerLink: 'https://www.youtube.com/channel/UCnW2hq-0-3Urmz12oK2z3mQ',
+          album: '',
+          image: 'radioassets/.png',
+          src: 'radioassets/mrkillmyself.mp3'
+        },
+        song34: {
+          title: 'Psychosis',
+          length: '3:49',
+          composer: 'Sewerslvt',
+          composerLink: 'https://www.youtube.com/channel/UCnW2hq-0-3Urmz12oK2z3mQ',
+          album: '',
+          image: 'radioassets/.png',
+          src: 'radioassets/psychosis.mp3'
+        },
+        song35: {
+          title: 'MAKE ME SAD',
+          length: '6:15',
+          composer: 'Sewerslvt',
+          composerLink: 'https://www.youtube.com/channel/UCnW2hq-0-3Urmz12oK2z3mQ',
+          album: '',
+          image: 'radioassets/.png',
+          src: 'radioassets/makemesad.mp3'
+        },
+        song36: {
+          title: 'Self Destruction Worldwide Broadcast',
+          length: '4:46',
+          composer: 'Sewerslvt',
+          composerLink: 'https://www.youtube.com/channel/UCnW2hq-0-3Urmz12oK2z3mQ',
+          album: '',
+          image: 'radioassets/.png',
+          src: 'radioassets/selfdestructionworldwidebroadcast.mp3'
+        },
+        song37: {
+          title: 'all the joy In life was gone once you left',
+          length: '6:36',
+          composer: 'Sewerslvt',
+          composerLink: 'https://www.youtube.com/channel/UCnW2hq-0-3Urmz12oK2z3mQ',
+          album: '',
+          image: 'radioassets/.png',
+          src: 'radioassets/allthejoyinlifewasgoneonceyouleft.mp3'
+        },
+        song38: {
+          title: 'blissful overdose',
+          length: '4:11',
+          composer: 'Sewerslvt',
+          composerLink: 'https://www.youtube.com/channel/UCnW2hq-0-3Urmz12oK2z3mQ',
+          album: '',
+          image: 'radioassets/.png',
+          src: 'radioassets/blissfuloverdose.mp3'
+        },
+        song39: {
+          title: 'inertia status',
+          length: '4:24',
+          composer: 'Sewerslvt',
+          composerLink: 'https://www.youtube.com/channel/UCnW2hq-0-3Urmz12oK2z3mQ',
+          album: '',
+          image: 'radioassets/.png',
+          src: 'radioassets/inertiastatus.mp3'
+        },
+        song40: {
+          title: 'the last thing she sent me',
+          length: '3:46',
+          composer: 'Sewerslvt',
+          composerLink: 'https://www.youtube.com/channel/UCnW2hq-0-3Urmz12oK2z3mQ',
+          album: '',
+          image: 'radioassets/.png',
+          src: 'radioassets/thelastthingshesentme.mp3'
+        },
+        song41: {
+          title: 'borderline',
+          length: '7:12',
+          composer: 'Sewerslvt',
+          composerLink: 'https://www.youtube.com/channel/UCnW2hq-0-3Urmz12oK2z3mQ',
+          album: '',
+          image: 'radioassets/.png',
+          src: 'radioassets/borderline.mp3'
+        },
+        song42: {
+          title: 'sick, twisted, demented',
+          length: '4:42',
+          composer: 'Sewerslvt',
+          composerLink: 'https://www.youtube.com/channel/UCnW2hq-0-3Urmz12oK2z3mQ',
+          album: '',
+          image: 'radioassets/.png',
+          src: 'radioassets/sicktwisteddemented.mp3'
+        },
+        song43: {
+          title: 'her',
+          length: '7:19',
+          composer: 'Sewerslvt',
+          composerLink: 'https://www.youtube.com/channel/UCnW2hq-0-3Urmz12oK2z3mQ',
+          album: '',
+          image: 'radioassets/.png',
+          src: 'radioassets/her.mp3'
+        },
+        song44: {
+          title: 'Lvstlove',
+          length: '6:06',
+          composer: 'Sewerslvt',
+          composerLink: 'https://www.youtube.com/channel/UCnW2hq-0-3Urmz12oK2z3mQ',
+          album: '',
+          image: 'radioassets/.png',
+          src: 'radioassets/lvstlove.mp3'
+        },
+        song45: {
+          title: 'anybody can find love (except you.)',
+          length: '2:11',
+          composer: 'hkmori',
+          composerLink: 'https://www.youtube.com/channel/UCmzj5C3PtMnvHh_HFjeFXvA',
+          album: 'unrequited love',
+          image: 'radioassets/hkmori.jpg',
+          src: 'radioassets/hkmori.mp3'
+        },
+        song46: {
+          title: 'Drive Forever (Remix)',
+          length: '2:25',
+          composer: 'T3NZU',
+          composerLink: 'https://www.youtube.com/channel/UCdXYmV_cuGyu_g5BZqTA4zw',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/polodrive.mp3'
+        },
+        song47: {
+          title: 'D R I V E  F O R E V E R',
+          length: '9:07',
+          composer: 'Nightshift TV',
+          composerLink: 'https://www.youtube.com/@nightshiftts',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/driveternal.mp3'
+        },
+        song48: {
+          title: 'Drive Forever',
+          length: '3:46',
+          composer: 'Nightshift TV',
+          composerLink: 'https://www.youtube.com/@nightshiftts',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/driveforever.mp3'
+        },
+        song49: {
+          title: 'Memory Reboot',
+          length: '3:29',
+          composer: 'VØJ & Narvent',
+          composerLink: 'https://www.youtube.com/channel/UC5yQIaYVVhKH8HHZgjA_IVg',
+          album: 'Memory Reboot',
+          image: 'radioassets/memory_reboot.jpg',
+          src: 'radioassets/memory_reboot.mp3'
+        },song50: {
+          title: 'Euphoria',
+          length: '3:18',
+          composer: 'VØJ, Narvent, KoruSe',
+          composerLink: 'https://www.youtube.com/channel/UCVA63oP7DkOA0nLa2tvDjNA',
+          album: 'Memory Reboot',
+          image: 'radioassets/euphoria.jpg',
+          src: 'radioassets/euphoria.mp3'
+        },
+        song51: {
+          title: 'Beach Song',
+          length: '5:20',
+          composer: 'Beach House',
+          composerLink: 'https://www.youtube.com/@subpop',
+          album: 'Depression Cherry',
+          image: 'radioassets/space_song.jpg',
+          src: 'radioassets/space_song.mp3'
+        },
+        song52: {
+          title: 'Cascading Emotions',
+          length: '6:56',
+          composer: 'Joshka',
+          composerLink: 'https://www.youtube.com/channel/UCApAL8DHtsmjDR50D1elBpw',
+          album: 'Hardcore Syndrome (TANO*C)',
+          image: 'radioassets/HS1.jpg',
+          src: 'radioassets/cascading_emotions.mp3'
+        },
+        song53: {
+          title: 'tout est bien (Sein zum Tode)',
+          length: '5:29',
+          composer: 'Betwixt & Between',
+          composerLink: 'https://www.youtube.com/channel/UC5jabKnuBnGTYso9A7a6EdQ',
+          album: 'Hardcore Syndrome 5 (TANO*C)',
+          image: 'radioassets/HS5.jpg',
+          src: 'radioassets/velscania.mp3'
+        },
+        song54: {
+          title: 'Alone',
+          length: '4:08',
+          composer: 'DJAW',
+          composerLink: 'https://www.youtube.com/@djaw7591',
+          album: 'None',
+          image: 'radioassets/Alone.jpg',
+          src: 'radioassets/alone.mp3'
+        },
+        song55: {
+          title: 'Damage',
+          length: '3:33',
+          composer: 'Betwixt & Between',
+          composerLink: 'https://www.youtube.com/channel/UC0PrmBvWDdV5yZNzAUjDvdA',
+          album: 'Damage',
+          image: 'radioassets/Damage.jpg',
+          src: 'radioassets/damage.mp3'
+        },
+        song56: {
+          title: 'Bury The Light',
+          length: '9:42',
+          composer: 'Casey Edwards',
+          composerLink: 'https://www.youtube.com/@CaseyEdwards',
+          album: 'None',
+          image: 'radioassets/Bury_the_Light_cover.jpg',
+          src: 'radioassets/bury_the_light.mp3'
+        },
+        song57: {
+          title: '馬鹿みたい (Kiryu ver)',
+          length: '4:51',
+          composer: 'Kazuma Kiryu',
+          composerLink: 'https://www.youtube.com/@SenshiOngaku',
+          album: 'None',
+          image: 'radioassets/馬鹿みたい.jpg',
+          src: 'radioassets/馬鹿みたい.mp3'
+        },
+        song58: {
+          title: 'Re_Construct',
+          length: '2:12',
+          composer: 'Zekk',
+          composerLink: 'https://www.youtube.com/channel/UCC4HG1lttnvXMSyRtokDV7g',
+          album: 'Re_Construct',
+          image: 'radioassets/re_construct.jpg',
+          src: 'radioassets/re_construct.mp3'
+        },
+        song59: {
+          title: 'Keraunos',
+          length: '4:26',
+          composer: 'Siromaru',
+          composerLink: 'https://www.youtube.com/@siromaru460',
+          album: 'Monochrome Rainbow',
+          image: 'radioassets/keraunos_siromaru.jpg',
+          src: 'radioassets/keraunos_siromaru.mp3'
+        },
+        song60: {
+          title: 'Zephyros',
+          length: '4:12',
+          composer: 'xi',
+          composerLink: 'https://www.youtube.com/channel/UCckd5pOG-IdQ3ss9PtZTYfg',
+          album: 'AD:Nearly 180',
+          image: 'radioassets/zephyros.jpg',
+          src: 'radioassets/zephyros.mp3'
+        },
+        song61: {
+          title: 'Blue Zenith',
+          length: '4:19',
+          composer: 'xi',
+          composerLink: 'https://www.youtube.com/channel/UCckd5pOG-IdQ3ss9PtZTYfg',
+          album: 'Parousia',
+          image: 'radioassets/blue_zenith.jpg',
+          src: 'radioassets/blue_zenith.mp3'
+        },
+        song62: {
+          title: 'Dreadnought',
+          length: '5:12',
+          composer: 'xi',
+          composerLink: 'https://www.youtube.com/channel/UCckd5pOG-IdQ3ss9PtZTYfg',
+          album: 'World Fragments',
+          image: 'radioassets/dreadnought.jpg',
+          src: 'radioassets/dreadnought.mp3'
+        },
+        song63: {
+          title: 'Hydrogen',
+          length: '4:03',
+          composer: 'Jake Chudnow',
+          composerLink: 'https://www.youtube.com/JakeChudnow',
+          album: 'Glow in the Dark Treasure Hunt',
+          image: 'radioassets/H.jpg',
+          src: 'radioassets/H.mp3'
+        },
+        song64: {
+          title: 'Song',
+          length: '2:53',
+          composer: 'Jake Chudnow',
+          composerLink: 'https://www.youtube.com/JakeChudnow',
+          album: 'None',
+          image: 'radioassets/jchudnowsong.jpg',
+          src: 'radioassets/jchudnowsong.mp3'
+        },
+        song65: {
+          title: 'Flan',
+          length: '2:10',
+          composer: 'Jake Chudnow',
+          composerLink: 'https://www.youtube.com/JakeChudnow',
+          album: 'Glow in the Dark Treasure Hunt',
+          image: 'radioassets/flan.jpg',
+          src: 'radioassets/flan.mp3'
+        },
+        song66: {
+          title: 'Carlin Dream',
+          length: '4:05',
+          composer: 'Jake Chudnow',
+          composerLink: 'https://www.youtube.com/JakeChudnow',
+          album: 'Glow in the Dark Treasure Hunt',
+          image: 'radioassets/Carlin_Dream.jpg',
+          src: 'radioassets/Carlin_Dream.mp3'
+        },
+        song67: {
+          title: 'Shona',
+          length: '5:31',
+          composer: 'Jake Chudnow',
+          composerLink: 'https://www.youtube.com/JakeChudnow',
+          album: 'Shona',
+          image: 'radioassets/Shona.jpg',
+          src: 'radioassets/Shona.mp3'
+        },
+        song68: {
+          title: 'Atlas',
+          length: '2:08',
+          composer: 'Jake Chudnow',
+          composerLink: 'https://www.youtube.com/JakeChudnow',
+          album: 'Atlas',
+          image: 'radioassets/atlas.jpg',
+          src: 'radioassets/atlas.mp3'
+        },
+        song69: {
+          title: 'Whimsical (DJ Toenail Ambulance Beat)',
+          length: '1:29',
+          composer: 'slushire',
+          composerLink: 'https://www.youtube.com/channel/UC0Jp6btXW3y-84dZgmwq8Ow',
+          album: 'Whimsical (DJ Toenail Ambulance Beat)',
+          image: 'radioassets/DJ_Toenail_Ambulance_Beat.jpg',
+          src: 'radioassets/DJ_Toenail_Ambulance_Beat.mp3'
+        },
+        song70: {
+          title: '終末のリチェルカーレ',
+          length: '6:39',
+          composer: 'YouFulca',
+          composerLink: 'https://www.youtube.com/channel/UC9QyUTmBclxpVYI0slRKpFw',
+          album: 'The Legacy 2005 - 2006',
+          image: 'radioassets/The_LEGACY.jpg',
+          src: 'radioassets/終末のリチェルカーレ.mp3'
+        },
+        song71: {
+          title: '愛♡スクリ～ム！',
+          length: '4:22',
+          composer: 'AiScReam',
+          composerLink: 'https://www.youtube.com/channel/UCW-0-lq2oJ5CvJYGNtbHbzw',
+          album: 'AI SCREAM!',
+          image: 'radioassets/aiscream.jpg',
+          src: 'radioassets/愛♡スクリ～ム！.mp3'
+        },
+        song72: {
+          title: 'Lifeworld',
+          length: '4:22',
+          composer: 'Helblinde',
+          composerLink: 'https://www.youtube.com/channel/UCF3dPXlV2mJ7EZnXv_N0iaw',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/LIFEWORLD.mp3'
+        },
+        song73: {
+          title: 'Daydream Syndrome',
+          length: '4:22',
+          composer: '藤原鞠菜',
+          composerLink: 'https://www.youtube.com/channel/UCrSFIKCoU2Dj37Z0EllGJRA',
+          album: 'Daydream Syndrome',
+          image: 'radioassets/daydream_syndrome.jpg',
+          src: 'radioassets/daydream_syndrome.mp3'
+        },
+        song74: {
+          title: 'Love is War',
+          length: '4:22',
+          composer: 'Helblinde',
+          composerLink: 'https://www.youtube.com/channel/UCF3dPXlV2mJ7EZnXv_N0iaw',
+          album: 'Gaijincore Forever',
+          image: 'radioassets/loveiswar.jpg',
+          src: 'radioassets/loveiswar.mp3'
+        },
+        song75: {
+          title: 'Memoria Reborn',
+          length: '4:22',
+          composer: 'Helblinde',
+          composerLink: 'https://www.youtube.com/channel/UCF3dPXlV2mJ7EZnXv_N0iaw',
+          album: 'Gaijincore Forever',
+          image: 'radioassets/memoria_reborn.jpg',
+          src: 'radioassets/memoria_reborn.mp3'
+        },
+        song76: {
+          title: 'Just Believe',
+          length: '3:43',
+          composer: '高橋なな',
+          composerLink: '',
+          album: 'None',
+          image: 'radioassets/NanairoAngel.png',
+          src: 'radioassets/just_believe.mp3'
+        },
+        song77: {
+          title: 'Shihen',
+          length: '3:43',
+          composer: 'DJ Sharpnel',
+          composerLink: '',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/shihen.mp3'
+        },
+        song78: {
+          title: '「恋愛サーキュレーション」歌ってみた',
+          length: '4:14',
+          composer: '花澤香菜',
+          composerLink: 'https://www.youtube.com/@hanazawa_kana',
+          album: '『blossom』',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/renai_circulation.mp3'
+        },
+        song79: {
+          title: '썸 (Some)',
+          length: '3:31',
+          composer: '소유',
+          composerLink: 'https://www.youtube.com/channel/UCe28mh0a4ddeaRRrB-7ZLXw',
+          album: 'Some (썸)',
+          image: 'radioassets/some.jpg',
+          src: 'radioassets/some.mp3'
+        },
+        song80: {
+          title: 'Stay With Me',
+          length: '4:36',
+          composer: '松原みき',
+          composerLink: 'https://www.youtube.com/channel/UCz2w1NbLL_hUphhsZRAFljg',
+          album: '真夜中のドア',
+          image: 'radioassets/staywme.jpg',
+          src: 'radioassets/staywme.mp3'
+        },
+        song81: {
+          title: '虚妄の恋人',
+          length: '4:26',
+          composer: 'Unlucky Morpheus',
+          composerLink: 'https://www.youtube.com/channel/UCKQPvkXu59Ei4nHyl83dF2g',
+          album: 'CHANGE OF GENERATION',
+          image: 'radioassets/changeofgeneration.jpg',
+          src: 'radioassets/虚妄の恋人.mp3'
+        },
+        song82: {
+          title: 'Black Pentagram',
+          length: '4:39',
+          composer: 'Unlucky Morpheus',
+          composerLink: 'https://www.youtube.com/channel/UCKQPvkXu59Ei4nHyl83dF2g',
+          album: 'CHANGE OF GENERATION',
+          image: 'radioassets/changeofgeneration.jpg',
+          src: 'radioassets/blackpentagram.mp3'
+        },
+        song83: {
+          title: 'Change of Generation',
+          length: '5:08',
+          composer: 'Unlucky Morpheus',
+          composerLink: 'https://www.youtube.com/channel/UCKQPvkXu59Ei4nHyl83dF2g',
+          album: 'CHANGE OF GENERATION',
+          image: 'radioassets/changeofgeneration.jpg',
+          src: 'radioassets/changeofgeneration.mp3'
+        },
+        song84: {
+          title: 'Selfish High Heels',
+          length: '3:47',
+          composer: 'Yung Bae',
+          composerLink: 'https://www.youtube.com/channel/UCF59Dz0lOtIhI43TwX6NR3Q',
+          album: 'Selfish High Heels',
+          image: 'radioassets/shh.jpg',
+          src: 'radioassets/shh.mp3'
+        },
+        song85: {
+          title: 'Dress Down',
+          length: '4:19',
+          composer: '秋元薫',
+          composerLink: 'https://www.youtube.com/channel/UCaedhNqO8K_BqzDCNtmlJHA',
+          album: 'Cologne',
+          image: 'radioassets/dressdown.jpg',
+          src: 'radioassets/dressdown.mp3'
+        },
+        song86: {
+          title: '我がままなハイヒール',
+          length: '5:06',
+          composer: '秋元薫',
+          composerLink: 'https://www.youtube.com/channel/UCaedhNqO8K_BqzDCNtmlJHA',
+          album: 'Cologne',
+          image: 'radioassets/dressdown.jpg',
+          src: 'radioassets/我がままなハイヒール.mp3'
+        },
+        song87: {
+          title: 'Unravel',
+          length: '3:58',
+          composer: 'TK from 凛として時雨',
+          composerLink: 'https://www.youtube.com/channel/UCWxFYv7xfPQVx5yzjpJX33w',
+          album: 'Fantastic Magic',
+          image: 'radioassets/unravel.jpg',
+          src: 'radioassets/unravel.mp3'
+        },
+        song88: {
+          title: 'Wieża radości, wieża samotności',
+          length: '4:56',
+          composer: 'Sztywny Pal Azji',
+          composerLink: 'https://www.youtube.com/@SztywnyPalAzji',
+          album: 'Europa i Azja',
+          image: 'radioassets/spa.jpg',
+          src: 'radioassets/spa.mp3'
+        },
+        song89: {
+          title: 'Innocent Azure',
+          length: '2:00',
+          composer: 'kuro',
+          composerLink: 'https://kurocomposer9696.wixsite.com/kuro',
+          album: 'Konasute SOUND VOLTEX Start Up Selection Music Pack vol.1',
+          image: 'radioassets/Innocent_Azure.jpg',
+          src: 'radioassets/Kuro_-_Innocent_Azure.mp3'
+        },
+        song90: {
+          title: 'Valley of Voices',
+          length: '6:42',
+          composer: '黒皇帝',
+          composerLink: 'https://www.youtube.com/channel/UCrwI5nr7lV0t9MvdudKx1tg',
+          album: 'None',
+          image: 'radioassets/vov.jpg',
+          src: 'radioassets/vov.mp3'
+        },
+        song91: {
+          title: 'Unwelcome School',
+          length: '2:00',
+          composer: 'Mitsukiyo',
+          composerLink: 'https://www.youtube.com/channel/UCCmmrpdzA8pYiT_a2rQRs1w',
+          album: 'Blue Archive 3rd Anniversary',
+          image: 'radioassets/unws.jpg',
+          src: 'radioassets/Unwelcome_School_-_Mitsukiyo.mp3'
+        },
+        song92: {
+          title: '狼之主',
+          length: '3:34',
+          composer: '塞壬唱片-MSR',
+          composerLink: 'https://www.youtube.com/channel/UCzow4LPT9IunlkFdt4Y0-FQ',
+          album: '敘拉古人',
+          image: 'radioassets/狼之主.jpg',
+          src: 'radioassets/狼之主.mp3'
+        },
+        song93: {
+          title: 'Fading Sky',
+          length: '3:34',
+          composer: '塞壬唱片-MSR',
+          composerLink: 'https://www.youtube.com/channel/UCzow4LPT9IunlkFdt4Y0-FQ',
+          album: '危機合約尋晝行動 (遊戲原聲帶)',
+          image: 'radioassets/msr.jpg',
+          src: 'radioassets/FS.mp3'
+        },
+        song94: {
+          title: 'Operation Dawnseeker',
+          length: '3:34',
+          composer: '塞壬唱片-MSR',
+          composerLink: 'https://www.youtube.com/channel/UCzow4LPT9IunlkFdt4Y0-FQ',
+          album: '危機合約尋晝行動 (遊戲原聲帶)',
+          image: 'radioassets/msr.jpg',
+          src: 'radioassets/OperationDS.mp3'
+        },
+        song95: {
+          title: 'Crossing Delta',
+          length: '3:34',
+          composer: 'T+Pazolite & ginkiha & Hommarju',
+          composerLink: 'https://www.youtube.com/channel/UCAfQ5CojppHVIiLwuRDBzTg',
+          album: 'Crossing Delta (Cafe D)',
+          image: 'radioassets/crossingD.jpg',
+          src: 'radioassets/crossingD.mp3'
+        },
+        song96: {
+          title: 'CENSORED!!',
+          length: '3:34',
+          composer: 'T+Pazolite',
+          composerLink: 'https://www.youtube.com/channel/UCAfQ5CojppHVIiLwuRDBzTg',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/CENSORED!!.mp3'
+        },
+        song97: {
+          title: 'OVERREV',
+          length: '3:34',
+          composer: 'T+Pazolite',
+          composerLink: 'https://www.youtube.com/channel/UCAfQ5CojppHVIiLwuRDBzTg',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/OVERREV.mp3'
+        },
+        song98: {
+          title: 'Cheatreal',
+          length: '4:54',
+          composer: 'T+Pazolite',
+          composerLink: 'https://www.youtube.com/channel/UCAfQ5CojppHVIiLwuRDBzTg',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/cheatreal.mp3'
+        },
+        song99: {
+          title: 'Stratum',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/stratum.mp3'
+        },
+        song100: {
+          title: 'Blue Monday',
+          length: ':',
+          composer: 'neworder',
+          composerLink: 'https://www.youtube.com/channel/UCeROFwqsf3ADf02l5JzVKJg',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/.mp3'
+        },
+        song101: {
+          title: 'Mech',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/.mp3'
+        },
+        song102: {
+          title: 'Praxis',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/.mp3'
+        },
+        song103: {
+          title: 'Ventus',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/ventus.mp3'
+        },
+        song104: {
+          title: 'Lustrum',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/lustrum.mp3'
+        },
+        song105: {
+          title: 'Rouz',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/.mp3'
+        },
+        song106: {
+          title: 'Ritual',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/.mp3'
+        },
+        song107: {
+          title: 'Vagus',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/.mp3'
+        },
+        song108: {
+          title: 'Stratum (Filthy House Remix)',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/stratumfh.mp3'
+        },
+        song109: {
+          title: 'Wisp',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/.mp3'
+        },
+        song110: {
+          title: 'Celestial Smacktalk',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/celestialsmacktalk.mp3'
+        },
+        song111: {
+          title: 'Nox',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/.mp3'
+        },
+        song112: {
+          title: 'Gravity',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/gravity.mp3'
+        },
+        song113: {
+          title: 'Speculum',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/.mp3'
+        },
+        song114: {
+          title: 'Nox',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/.mp3'
+        },
+        song115: {
+          title: 'Naga',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/.mp3'
+        },
+        song116: {
+          title: 'Departure',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/.mp3'
+        },
+        song117: {
+          title: 'hey luna',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/.mp3'
+        },
+        song118: {
+          title: 'Insight',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/.mp3'
+        },
+        song119: {
+          title: 'Fragment',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/.mp3'
+        },
+        song120: {
+          title: 'Drift',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/.mp3'
+        },
+        song121: {
+          title: 'Tower',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/.mp3'
+        },
+        song122: {
+          title: 'Trial',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/.mp3'
+        },
+        song123: {
+          title: 'Traverse',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/.mp3'
+        },
+        song124: {
+          title: 'Pink Dust',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/.mp3'
+        },
+        song125: {
+          title: 'Omitted',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/.mp3'
+        },
+        song126: {
+          title: 'Sanctuary',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/.mp3'
+        },
+        song127: {
+          title: 'Erosion',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/.mp3'
+        },
+        song128: {
+          title: 'Method',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/.mp3'
+        },
+        song129: {
+          title: 'Apropos',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/apropos.mp3'
+        },
+        song130: {
+          title: 'Essence',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/.mp3'
+        },
+        song131: {
+          title: 'Morningstar',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/ms.mp3'
+        },
+        song132: {
+          title: 'Temporary',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/.mp3'
+        },
+        song133: {
+          title: 'Epitomize',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/epitomize.mp3'
+        },
+        song134: {
+          title: 'Transmission',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/.mp3'
+        },
+        song135: {
+          title: 'Luminescent',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/.mp3'
+        },
+        song136: {
+          title: 'Memory',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/.mp3'
+        },
+        song137: {
+          title: 'Morningstar (VIP)',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/msVIP.mp3'
+        },
+        song138: {
+          title: 'Registry',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/.mp3'
+        },
+        song139: {
+          title: 'Oxide',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/.mp3'
+        },
+        song140: {
+          title: 'Vitality',
+          length: '3:47',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/vitality.mp3'
+        },
+        song141: {
+          title: 'Ventus (VIP)',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/ventusVIP.mp3'
+        },
+        song142: {
+          title: 'Magnetize',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/.mp3'
+        },
+        song143: {
+          title: 'Brimstone',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/.mp3'
+        },
+        song144: {
+          title: 'Alchemy',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/alchemy.mp3'
+        },
+        song145: {
+          title: 'Titanium',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/titanium.mp3'
+        },
+        song146: {
+          title: 'Joltage',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/@Mittsies',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/.mp3'
+        },
+        song147: {
+          title: 'VOIDRECKON (ALBUM)',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/watch?v=GXp05aBdeN4',
+          album: 'VOIDRECKON',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/.mp3'
+        },
+        song148: {
+          title: 'AWARIA OST (ALBUM)',
+          length: ':',
+          composer: 'Mittsies',
+          composerLink: 'https://www.youtube.com/watch?v=PyVVCpj7d4k',
+          album: 'AWARIA OST',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/.mp3'
+        },
+        song149: {
+          title: 'Full Moon, Full Life',
+          length: '4:53',
+          composer: '高橋あず美',
+          composerLink: 'https://www.youtube.com/channel/UCPvaDaeCvULM4x1HOAwBcOw',
+          album: 'Persona 3 Reload OST',
+          image: 'radioassets/p3r.jpg',
+          src: 'radioassets/fmfl.mp3'
+        },
+        song150: {
+          title: 'It_s Going Down Now',
+          length: '3:06',
+          composer: '高橋あず美',
+          composerLink: 'https://www.youtube.com/channel/UCPvaDaeCvULM4x1HOAwBcOw',
+          album: 'Persona 3 Reload OST',
+          image: 'radioassets/p3r.jpg',
+          src: 'radioassets/igdn.mp3'
+        },
+        song151: {
+          title: 'VIDEO GIRL',
+          length: '3:31',
+          composer: 'Wienners',
+          composerLink: 'https://www.youtube.com/channel/UCF9Il9B6xSp-b3Bgj-tUlyQ',
+          album: 'DIAMOND',
+          image: 'radioassets/videogirl.jpg',
+          src: 'radioassets/videogirl.mp3'
+        },
+        song152: {
+          title: 'Corruption',
+          length: '2:25',
+          composer: '3r2',
+          composerLink: 'https://www.youtube.com/channel/UCgggfnQXOS7mVl-l6UACetQ',
+          album: 'Arcaea',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/corruption.mp3'
+        },
+        song153: {
+          title: 'Bastard of Hardcore (Remaster)',
+          length: '4:21',
+          composer: 'DJ Grimoire',
+          composerLink: 'https://www.youtube.com/@teamgrimoireofficial7881',
+          album: 'Cathedrarhythm',
+          image: 'radioassets/cathedrarhythm.jpg',
+          src: 'radioassets/bah.mp3'
+        },
+        song154: {
+          title: 'Cathedrarhythm',
+          length: '5:43',
+          composer: 'DJ Grimoire',
+          composerLink: 'https://www.youtube.com/@teamgrimoireofficial7881',
+          album: 'Cathedrarhythm',
+          image: 'radioassets/cathedrarhythm.jpg',
+          src: 'radioassets/Cathedrarhythm.mp3'
+        },
+        song155: {
+          title: 'Gespenst',
+          length: '5:11',
+          composer: 'Team Grimoire',
+          composerLink: 'https://www.youtube.com/@teamgrimoireofficial7881',
+          album: 'Kathastrophe',
+          image: 'radioassets/kathastrophe.jpg',
+          src: 'radioassets/gespenst.mp3'
+        },
+        song156: {
+          title: 'Schadenfreude',
+          length: '4:50',
+          composer: 'Team Grimoire',
+          composerLink: 'https://www.youtube.com/@teamgrimoireofficial7881',
+          album: 'Kathastrophe',
+          image: 'radioassets/kathastrophe.jpg',
+          src: 'radioassets/Schadenfreude.mp3'
+        },
+        song157: {
+          title: 'Shazai',
+          length: '4:56',
+          composer: 'Roughsketch',
+          composerLink: 'https://www.youtube.com/channel/UCxrFC1kZSD6l4FMg3xpy9cQ',
+          album: 'Hardcore Syndrome 12 (TANO*C)',
+          image: 'radioassets/HS12.jpg',
+          src: 'radioassets/Shazai.mp3'
+        },
+        song158: {
+          title: 'Aegleseeker (Afterworld)',
+          length: '7:04',
+          composer: 'Silentroom × Frums',
+          composerLink: 'https://www.youtube.com/channel/UCPEQ8XPcRQQdPsrNRkuyuAw',
+          album: 'In My Heart',
+          image: 'radioassets/In_My_Heart.jpg',
+          src: 'radioassets/Aegleseeker_(Afterworld).mp3'
+        },
+        song159: {
+          title: 'Grievous Lady',
+          length: '3:58',
+          composer: 'Team Grimoire',
+          composerLink: 'https://www.youtube.com/@teamgrimoireofficial7881',
+          album: 'Umbra Mortis',
+          image: 'radioassets/umramortis.jpg',
+          src: 'radioassets/GrievousLady.mp3'
+        },
+        song160: {
+          title: 'Trappola Bewitching',
+          length: '4:20',
+          composer: 'Gmtn. (Gumtune)',
+          composerLink: 'https://www.youtube.com/channel/UCjNM_7bV4ETuhiXAtI-W0FA',
+          album: 'Arcaea',
+          image: 'radioassets/arcaea.jpg',
+          src: 'radioassets/gmtntrapbewitching.mp3'
+        },
+        song161: {
+          title: 'furioso melodia',
+          length: '5:56',
+          composer: 'Gmtn. (Gumtune)',
+          composerLink: 'https://www.youtube.com/channel/UCjNM_7bV4ETuhiXAtI-W0FA',
+          album: 'Gumtune',
+          image: 'radioassets/gmtn.jpg',
+          src: 'radioassets/gmtn_(witch_s_slave)_-_furioso_melodia.mp3'
+        },
+        song162: {
+          title: '絶対なる殷賑の因果律',
+          length: '5:14',
+          composer: 'Gmtn. (Gumtune)',
+          composerLink: 'https://www.youtube.com/channel/UCjNM_7bV4ETuhiXAtI-W0FA',
+          album: 'Gumtune',
+          image: 'radioassets/gmtn.jpg',
+          src: 'radioassets/[gmtn.]causality_melody.mp3'
+        },
+        song163: {
+          title: 'Grimoire of Darkness',
+          length: '5:06',
+          composer: 'Team Grimoire',
+          composerLink: 'https://www.youtube.com/@teamgrimoireofficial7881',
+          album: 'Grimoire of Darkness',
+          image: 'radioassets/gdarkness.jpg',
+          src: 'radioassets/GDarkness.mp3'
+        },
+        song164: {
+          title: 'disperagioia',
+          length: '3:52',
+          composer: 'Gmtn. (Gumtune)',
+          composerLink: 'https://www.youtube.com/channel/UCjNM_7bV4ETuhiXAtI-W0FA',
+          album: 'Grimoire of Darkness',
+          image: 'radioassets/gdarkness.jpg',
+          src: 'radioassets/disperagioia.mp3'
+        },
+        song165: {
+          title: 'Grimoire of Crimson',
+          length: '5:06',
+          composer: 'Team Grimoire',
+          composerLink: 'https://www.youtube.com/@teamgrimoireofficial7881',
+          album: 'Grimoire of Crimson',
+          image: 'radioassets/gcrimson.jpg',
+          src: 'radioassets/GCrimson.mp3'
+        },
+        song166: {
+          title: 'Pentiment',
+          length: '2:43',
+          composer: 'Nothing But Requiem',
+          composerLink: 'https://www.youtube.com/channel/UC60-1GwR8W4WZixMvthjYbg',
+          album: 'Pentiment',
+          image: 'radioassets/Pentiment.jpg',
+          src: 'radioassets/Nothing_But_Requiem_-_Pentiment.mp3'
+        },
+        song167: {
+          title: 'Rebellion of Phantom',
+          length: '3:10',
+          composer: 'DJ Myosuke & Gram (DJ Genki)',
+          composerLink: '',
+          album: '',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/Rebellion_of_Phantom.mp3'
+        },
+        song168: {
+          title: 'Sigmund (Requiem)',
+          length: '4:14',
+          composer: 'Gram (DJ Genki)',
+          composerLink: '',
+          album: 'The Requiem',
+          image: 'radioassets/The_Requiem.jpg',
+          src: 'radioassets/SigmundRequiem.mp3'
+        },
+        song169: {
+          title: 'Yggdrasil',
+          length: '7:00',
+          composer: 'Gram (DJ Genki)',
+          composerLink: '',
+          album: 'The Requiem',
+          image: 'radioassets/The_Requiem.jpg',
+          src: 'radioassets/Yggdrasil.mp3'
+        },
+        song170: {
+          title: 'ARCADIA',
+          length: '5:00',
+          composer: 'Gram (DJ Genki)',
+          composerLink: '',
+          album: 'The Requiem',
+          image: 'radioassets/The_Requiem.jpg',
+          src: 'radioassets/ARCADIA.mp3'
+        },
+        song171: {
+          title: 'Siegfried',
+          length: '2:18',
+          composer: 'Juggernaut.',
+          composerLink: 'https://www.youtube.com/@jgnt',
+          album: 'Siegfried',
+          image: 'radioassets/Siegfried.jpg',
+          src: 'radioassets/Siegfried.mp3'
+        },
+        song172: {
+          title: 'Retaliation',
+          length: '2:46',
+          composer: 'Juggernaut.',
+          composerLink: 'https://www.youtube.com/@jgnt',
+          album: 'Retaliation',
+          image: 'radioassets/Retaliation.jpg',
+          src: 'radioassets/Retaliation.mp3'
+        },
+        song173: {
+          title: 'Revenant',
+          length: '3:12',
+          composer: 'Juggernaut.',
+          composerLink: 'https://www.youtube.com/@jgnt',
+          album: 'Retaliation',
+          image: 'radioassets/Retaliation.jpg',
+          src: 'radioassets/Revenant.mp3'
+        },
+        song174: {
+          title: 'Shinitai-chan',
+          length: '3:49',
+          composer: 'JubyPhonic',
+          composerLink: 'https://www.youtube.com/channel/UCMsNS10PzxzEayT7UHS4p6g',
+          album: '',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/Shinitai-chan.mp3'
+        },
+        song175: {
+          title: 'シニタイちゃん',
+          length: '3:30',
+          composer: 'Tune Tonic',
+          composerLink: 'https://www.youtube.com/@TuneTonic',
+          album: '',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/シニタイちゃん.mp3'
+        },
+        song176: {
+          title: 'Bloody Mary (Polsas Version)',
+          length: '3:49',
+          composer: 'Polsas',
+          composerLink: '',
+          album: 'None',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/BloodyMary.mp3'
+        },
+        song177: {
+          title: 'Gallowdance (Fixed Remix)',
+          length: '2:38',
+          composer: 'lebanon hanover',
+          composerLink: 'https://www.youtube.com/channel/UCUM2Q6aQXYex5y36sBej0Ng',
+          album: 'Tomb for Two',
+          image: 'radioassets/KNIGHT.jpg',
+          src: 'radioassets/gallowdance.mp3'
+        },
+        song178: {
+          title: 'Interlinked',
+          length: '3:26',
+          composer: 'Lonely Lies',
+          composerLink: 'https://www.youtube.com/channel/UCS6xKNuWIkrIncdF6-dt1-w',
+          album: 'Interlinked',
+          image: 'radioassets/Interlinked.jpg',
+          src: 'radioassets/Interlinked.mp3'
+        },
+        song179: {
+          title: 'Cosmic Kittens',
+          length: '4:35',
+          composer: 'Convexity & EXZAUST',
+          composerLink: 'https://www.youtube.com/@Convexity',
+          album: 'Cosmic Kittens',
+          image: 'radioassets/Cosmic_Kittens.jpg',
+          src: 'radioassets/Cosmic_Kittens.mp3'
+        },
+        song180: {
+          title: 'Cosmic Kittens 2: Quasar Quest',
+          length: '3:50',
+          composer: 'Convexity & EXZAUST',
+          composerLink: 'https://www.youtube.com/@Convexity',
+          album: 'Cosmic Kittens',
+          image: 'radioassets/Cosmic_Kittens.jpg',
+          src: 'radioassets/Cosmic_Kittens2.mp3'
+        },
+        song181: {
+          title: 'Manifold (Fishcracks Remix)',
+          length: '4:14',
+          composer: 'Convexity & Fishcracks',
+          composerLink: 'https://www.youtube.com/@Fishcracks',
+          album: 'Manifold (THE REMIXES)',
+          image: 'radioassets/Manifold.jpg',
+          src: 'radioassets/Manifold(FishcracksRemix).mp3'
+        },
+        song182: {
+          title: 'Manifold',
+          length: '4:11',
+          composer: 'Convexity',
+          composerLink: 'https://www.youtube.com/@Convexity',
+          album: 'Orbit14: Color Bass',
+          image: 'radioassets/Orbit14_ColorBass.jpg',
+          src: 'radioassets/Manifold.mp3'
+        },
+        song183: {
+          title: 'LITSAR PEKLA',
+          length: '1:44',
+          composer: 'STXSTN',
+          composerLink: 'https://www.youtube.com/channel/UCGB5JYskvXcTmXBEZpK2GTQ',
+          album: 'LITSAR PEKLA',
+          image: 'radioassets/LITSAR_PEKLA.jpg',
+          src: 'radioassets/LITSAR_PEKLA.mp3'
+        },
+        song184: {
+          title: 'Nightcall',
+          length: '4:18',
+          composer: 'KAVINSKY',
+          composerLink: 'https://www.youtube.com/channel/UCxUUCtu0L6t6NHLKnbYyURw',
+          album: 'Nightcall',
+          image: 'radioassets/Nightcall.jpg',
+          src: 'radioassets/Nightcall.mp3'
+        },
+        song185: {
+          title: 'Holly_s Necklace',
+          length: '4:45',
+          composer: 'Alon Mor',
+          composerLink: 'https://www.youtube.com/channel/UCrcOZGue1LvX3RFFKJF3VDg',
+          album: 'Long Awaited Journey',
+          image: 'radioassets/LAJ.jpg',
+          src: 'radioassets/HN.mp3'
+        },
+        song186: {
+          title: 'Paris',
+          length: '3:29',
+          composer: 'Else',
+          composerLink: 'https://www.youtube.com/channel/UCgUtBt4OyMM0ilL4witg7yA',
+          album: 'None',
+          image: 'radioassets/paris.jpg',
+          src: 'radioassets/Paris.mp3'
+        },
+        song187: {
+          title: 'particles',
+          length: '2:30',
+          composer: 'Viliam Lane',
+          composerLink: 'https://www.youtube.com/channel/UC_t0YDMDHyoaCIybzuKhrqA',
+          album: 'particles',
+          image: 'radioassets/particles.jpg',
+          src: 'radioassets/particles.mp3'
+        },
+        song188: {
+          title: 'X-TALI (SLOWED)',
+          length: '1:25',
+          composer: 'MXCCREE',
+          composerLink: 'https://www.youtube.com/channel/UCRQQsLThDCjUYaXVZMULBFw',
+          album: 'X-TALI',
+          image: 'radioassets/X-TALI.jpg',
+          src: 'radioassets/X-TALI(SLOWED).mp3'
+        },
+        song189: {
+          title: 'Death Is No More (SLOWED)',
+          length: '2:52',
+          composer: 'BLESSED MANE',
+          composerLink: 'https://www.youtube.com/channel/UCYjnQiPYFOfHl-Ejw0RzUMg',
+          album: 'Death Is No More',
+          image: 'radioassets/Deathisnomore.jpg',
+          src: 'radioassets/Deathisnomore(slowed).mp3'
+        },
+        song190: {
+          title: 'Peace and Tranquility',
+          length: '3:00',
+          composer: 'Pascal Michael Stiefel',
+          composerLink: 'https://www.youtube.com/channel/UCtoVb-LhGhycdJc5IOBDEVA',
+          album: 'A Hat in Time (Seal the Deal + Nyakuza Metro)',
+          image: 'radioassets/AHATINTIME.jpg',
+          src: 'radioassets/Peace_and_Tranquility.mp3'
+        },
+        song191: {
+          title: 'Collapsing Time Rift',
+          length: '7:10',
+          composer: 'Pascal Michael Stiefel',
+          composerLink: 'https://www.youtube.com/channel/UCtoVb-LhGhycdJc5IOBDEVA',
+          album: 'A Hat in Time',
+          image: 'radioassets/AHATINTIMEOST.jpg',
+          src: 'radioassets/CollapsingTimeRift.mp3'
+        },
+        song192: {
+          title: 'Clocktowers Beneath The Sea',
+          length: '3:51',
+          composer: 'Pascal Michael Stiefel',
+          composerLink: 'https://www.youtube.com/channel/UCtoVb-LhGhycdJc5IOBDEVA',
+          album: 'A Hat in Time',
+          image: 'radioassets/AHATINTIMEOST.jpg',
+          src: 'radioassets/ClocktowersBeneathTheSea.mp3'
+        },
+        song193: {
+          title: 'Train Rush',
+          length: '4:57',
+          composer: 'Pascal Michael Stiefel',
+          composerLink: 'https://www.youtube.com/channel/UCtoVb-LhGhycdJc5IOBDEVA',
+          album: 'A Hat in Time',
+          image: 'radioassets/AHATINTIMEOST.jpg',
+          src: 'radioassets/TrainRush.mp3'
+        },
+        song194: {
+          title: 'Your Contract Has Expired',
+          length: '3:54',
+          composer: 'Pascal Michael Stiefel',
+          composerLink: 'https://www.youtube.com/channel/UCtoVb-LhGhycdJc5IOBDEVA',
+          album: 'A Hat in Time',
+          image: 'radioassets/AHATINTIMEOST.jpg',
+          src: 'radioassets/YourContractHasExpired.mp3'
+        },
+        song195: {
+          title: 'Rush Hour',
+          length: '5:15',
+          composer: 'Pascal Michael Stiefel',
+          composerLink: 'https://www.youtube.com/channel/UCtoVb-LhGhycdJc5IOBDEVA',
+          album: 'A Hat in Time',
+          image: 'radioassets/AHATINTIME.jpg',
+          src: 'radioassets/RushHour.mp3'
+        },
+        song196: {
+          title: 'FRENTE SLIDE',
+          length: '1:15',
+          composer: 'PHNKR',
+          composerLink: 'https://www.youtube.com/channel/UC9goGeD_pCfFVzZIrN3Nznw',
+          album: 'FRENTE SLIDE',
+          image: 'radioassets/frenteslide.jpg',
+          src: 'radioassets/FRENTESLIDE.mp3'
+        },
+        song197: {
+          title: 'The Storm',
+          length: '',
+          composer: 'Secession Studios',
+          composerLink: 'https://www.youtube.com/channel/UCwd8uu2mtJUgHYRffUl2yPQ',
+          album: '4:21',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/Storm.mp3'
+        },
+        song198: {
+          title: 'Godspeed',
+          length: '',
+          composer: 'Audiomachine',
+          composerLink: 'https://www.youtube.com/channel/UCRuEUl3ItCGGo-wCSwG3wbw',
+          album: '3:01',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/AudiomachineGodspeed.mp3'
+        },
+        song199: {
+          title: 'Ending Triumph',
+          length: '4:19',
+          composer: 'Zulubo Productions',
+          composerLink: 'https://www.youtube.com/@ZuluboProductions',
+          album: 'None',
+          image: 'radioassets/ALYX.jpg',
+          src: 'radioassets/Hired_and_Ending_Triumph.wav'
+        },
+        song200: {
+          title: 'Portrait of a Blank Slate',
+          length: '3:45',
+          composer: 'Lovejoy',
+          composerLink: 'https://www.youtube.com/channel/UC3S-tYM-oNvzuCQHD8cUvqg',
+          album: 'Wake Up & It_s Over',
+          image: 'radioassets/lovejoy.jpg',
+          src: 'radioassets/portraitofablankslate.mp3'
+        },
+        song201: {
+          title: 'Vortal Combat',
+          length: '',
+          composer: 'Zulubo Productions',
+          composerLink: 'https://www.youtube.com/@ZuluboProductions',
+          album: 'None',
+          image: 'radioassets/ALYX.jpg',
+          src: 'radioassets/VortalCombat.mp3'
+        },
+        song202: {
+          title: 'Celestia',
+          length: '7:27',
+          composer: 'Exodia',
+          composerLink: 'https://www.youtube.com/channel/UCTdZca6iApvnPGS0RyRFaKw',
+          album: 'Ateriavia',
+          image: 'radioassets/Ateriavia.jpg',
+          src: 'radioassets/Celestia.mp3'
+        },
+        song203: {
+          title: 'ヤツメ穴',
+          length: '3:41',
+          composer: 'xxxx',
+          composerLink: 'https://www.youtube.com/channel/UCkbeaGoPv5uIMnP1S9_NtKw',
+          album: 'xxxx',
+          image: 'radioassets/ヤツメ穴.png',
+          src: 'radioassets/ヤツメ穴.mp3'
+        },
+        song204: {
+          title: 'BENiCO - TheCometofLife (JDM OST)',
+          length: '4:10',
+          composer: 'BENiCO',
+          composerLink: '',
+          album: 'JDM OST - Eurobeat',
+          image: 'radioassets/JDM-OST_Eurobeat.jpg',
+          src: 'radioassets/JDMSoundtrack-Eurobeat-BENiCO-TheCometofLife.mp3'
+        },
+        song205: {
+          title: 'GAS GAS GAS',
+          length: '4:21',
+          composer: 'Manuel',
+          composerLink: 'https://www.youtube.com/channel/UCfx0IJfWJbXfu7aj8_AjVig',
+          album: 'GAS GAS GAS',
+          image: 'radioassets/GAS3x.jpg',
+          src: 'radioassets/GAS3x.mp3'
+        },
+        song206: {
+          title: 'Deja Vu',
+          length: '3:59',
+          composer: 'Dave Rodgers',
+          composerLink: 'https://www.youtube.com/channel/UCUL0mI-lpczucVLPDUvCdCg',
+          album: 'Deja Vu: The Gold Collection',
+          image: 'radioassets/DejaVu.jpg',
+          src: 'radioassets/DejaVu.mp3'
+        },
+        song207: {
+          title: 'Reflection',
+          length: '6:38',
+          composer: '2ADVANCED',
+          composerLink: 'https://www.youtube.com/channel/UChZIWydUYOPwKO5uWAViRzg',
+          album: 'Midnight Racing: 東京 Original Soundtrack',
+          image: 'radioassets/MN東京.jpg',
+          src: 'radioassets/glassysky.mp3'
+        },
+        song208: {
+          title: 'CLIMA LINDO',
+          length: '1:17',
+          composer: 'GXMZ',
+          composerLink: 'https://www.youtube.com/channel/UCgj__HmdHdRjcAjASGqKurw',
+          album: 'CLIMA LINDO',
+          image: 'radioassets/CLIMA_LINDO.jpg',
+          src: 'radioassets/CLIMA_LINDO.mp3'
+        },
+        song209: {
+          title: 'PIERDO',
+          length: '1:11',
+          composer: 'GXMZ',
+          composerLink: 'https://www.youtube.com/channel/UCgj__HmdHdRjcAjASGqKurw',
+          album: 'PIERDO',
+          image: 'radioassets/PIERDO.jpg',
+          src: 'radioassets/PIERDO.mp3'
+        },
+        song210: {
+          title: 'Keraunos',
+          length: '2:25',
+          composer: 'PlayaPhonk',
+          composerLink: 'https://www.youtube.com/channel/UCHsLqoi00xf5mi2CEOy9ugg',
+          album: 'Keraunos',
+          image: 'radioassets/KeraunosPhonk.jpg',
+          src: 'radioassets/KeraunosPhonk.mp3'
+        },
+        song211: {
+          title: 'Live Another Day',
+          length: ':',
+          composer: 'Kordhell',
+          composerLink: 'https://www.youtube.com/channel/UCS8OjP50HmdeXeKYLvF3rdA',
+          album: 'Phonkageddon',
+          image: 'radioassets/Phonkageddon.jpg',
+          src: 'radioassets/LiveAnotherDay.mp3'
+        },
+        song212: {
+          title: 'GTG',
+          length: ':',
+          composer: 'Freddie Dredd',
+          composerLink: 'https://www.youtube.com/channel/UC2l38bev0xgHr65Tz4jZ32w',
+          album: 'GTG',
+          image: 'radioassets/GTG.jpg',
+          src: 'radioassets/GTG.mp3'
+        },
+        song213: {
+          title: 'Tick Tock',
+          length: '2:12',
+          composer: 'Joji',
+          composerLink: 'https://www.youtube.com/channel/UCFl7yKfcRcFmIUbKeCA-SJQ',
+          album: 'Nectar',
+          image: 'radioassets/TickTock.jpg',
+          src: 'radioassets/TickTock.mp3'
+        },
+        song214: {
+          title: 'ラグトレイン',
+          length: '4:11',
+          composer: '稲葉曇',
+          composerLink: 'https://www.youtube.com/channel/UCNElM45JypxqAR73RoUQ10g',
+          album: 'ウェザーステーション',
+          image: 'radioassets/WEATHERSTATION.jpg',
+          src: 'radioassets/稲葉曇『ラグトレイン』.mp3'
+        },
+        song215: {
+          title: 'アンチサイクロン',
+          length: '3:12',
+          composer: '稲葉曇',
+          composerLink: 'https://www.youtube.com/channel/UCNElM45JypxqAR73RoUQ10g',
+          album: 'アンチサイクロン',
+          image: 'radioassets/ANTICYCLONE.jpg',
+          src: 'radioassets/アンチサイクロン.mp3'
+        },
+        song216: {
+          title: 'ロストアンブレラ',
+          length: '3:22',
+          composer: '稲葉曇',
+          composerLink: 'https://www.youtube.com/channel/UCNElM45JypxqAR73RoUQ10g',
+          album: 'アンチサイクロン',
+          image: 'radioassets/ANTICYCLONE.jpg',
+          src: 'radioassets/稲葉曇『ロストアンブレラ』.mp3'
+        },
+        song217: {
+          title: 'ノンユース',
+          length: '3:33',
+          composer: '稲葉曇',
+          composerLink: 'https://www.youtube.com/channel/UCNElM45JypxqAR73RoUQ10g',
+          album: 'アンチサイクロン',
+          image: 'radioassets/ANTICYCLONE.jpg',
+          src: 'radioassets/ノンユース.mp3'
+        },
+        song218: {
+          title: '魔王(World Ender)',
+          length: '3:16',
+          composer: 'sasakure.‌UK × TJ.hangneil',
+          composerLink: 'https://www.youtube.com/channel/UClkc2M0xPFhoOzzHlgZDMfw',
+          album: 'Arcaea',
+          image: 'radioassets/Arcaea.jpg',
+          src: 'radioassets/WorldEnder.mp3'
+        },
+        song219: {
+          title: '身体は正直だって言ってんの',
+          length: '2:23',
+          composer: '式浦躁吾',
+          composerLink: 'https://www.youtube.com/channel/UCh2LLrkXVKVe1QAXeGAAIHQ',
+          album: 'None',
+          image: 'radioassets/身体は正直だって言ってんの.jpg',
+          src: 'radioassets/身体は正直だって言ってんの.mp3',
+          video: 'radioassets/身体は正直だって言ってんの.mp4'
+        },
+        song220: {
+          title: 'ラビットホール',
+          length: '2:39',
+          composer: 'DECO*27',
+          composerLink: 'https://www.youtube.com/channel/UCGmO0S4S-AunjRdmxA6TQYg',
+          album: 'ラビットホール',
+          image: 'radioassets/ラビットホール.jpg',
+          src: 'radioassets/ラビットホール.mp3'
+        },
+        song221: {
+          title: 'モニタリング',
+          length: '2:39',
+          composer: 'DECO*27',
+          composerLink: 'https://www.youtube.com/channel/UCGmO0S4S-AunjRdmxA6TQYg',
+          album: 'モニタリング',
+          image: 'radioassets/モニタリング.jpg',
+          src: 'radioassets/モニタリング.mp3'
+        },
+        song222: {
+          title: 'モニタリング(Best Friend Remix)',
+          length: '3:02',
+          composer: 'DECO*27',
+          composerLink: 'https://www.youtube.com/channel/UCGmO0S4S-AunjRdmxA6TQYg',
+          album: 'モニタリング',
+          image: 'radioassets/モニタリング.jpg',
+          src: 'radioassets/モニタリング(Best Friend Remix).mp3'
+        },
+        song223: {
+          title: 'どっちにするの？',
+          length: '0:58',
+          composer: 'hiroki.',
+          composerLink: 'https://www.youtube.com/channel/UC2zxEt15cSuHEEj5PoNEm2g',
+          album: 'None',
+          image: 'radioassets/どっちにするの？.png',
+          src: 'radioassets/どっちにするの？.mp3'
+        },
+        song224: {
+          title: 'Miku',
+          length: '3:58',
+          composer: 'Anamanaguchi',
+          composerLink: 'https://www.youtube.com/channel/UCtdPSQIDsZyhq3L7kITrKoA',
+          album: 'Miku',
+          image: 'radioassets/ミク.jpg',
+          src: 'radioassets/ミク.mp3'
+        },
+        song225: {
+          title: '夜に駆ける',
+          length: '4:20',
+          composer: '25時、ナイトコードで',
+          composerLink: 'https://www.youtube.com/channel/UCMPNkOyomHEpeJ7bTbI8SWA',
+          album: 'SEKAI ALBUM vol.1',
+          image: 'radioassets/世界25NC1.jpg',
+          src: 'radioassets/夜に駆ける.mp3'
+        },
+        song226: {
+          title: 'とても痛い痛がりたい',
+          length: '3:27',
+          composer: '25時、ナイトコードで',
+          composerLink: 'https://www.youtube.com/channel/UCMPNkOyomHEpeJ7bTbI8SWA',
+          album: 'SEKAI ALBUM vol.1',
+          image: 'radioassets/世界25NC1.jpg',
+          src: 'radioassets/とても痛い痛がりたい.mp3'
+        },
+        song227: {
+          title: '命に嫌われている',
+          length: '3:27',
+          composer: '25時、ナイトコードで',
+          composerLink: 'https://www.youtube.com/channel/UCMPNkOyomHEpeJ7bTbI8SWA',
+          album: 'SEKAI ALBUM vol.1',
+          image: 'radioassets/世界25NC1.jpg',
+          src: 'radioassets/命に嫌われている.mp3'
+        },
+        song228: {
+          title: 'ビターチョコデコレーション',
+          length: '3:27',
+          composer: '25時、ナイトコードで',
+          composerLink: 'https://www.youtube.com/channel/UCMPNkOyomHEpeJ7bTbI8SWA',
+          album: 'SEKAI ALBUM vol.1',
+          image: 'radioassets/世界25NC1.jpg',
+          src: 'radioassets/ビターチョコデコレーション.mp3'
+        },
+        song229: {
+          title: 'ハロ／ハワユ',
+          length: '3:27',
+          composer: '25時、ナイトコードで',
+          composerLink: 'https://www.youtube.com/channel/UCMPNkOyomHEpeJ7bTbI8SWA',
+          album: 'SEKAI ALBUM vol.1',
+          image: 'radioassets/世界25NC1.jpg',
+          src: 'radioassets/ハロ／ハワユ.mp3'
+        },
+        song230: {
+          title: '妄想感傷代償連盟',
+          length: '4:27',
+          composer: '25時、ナイトコードで',
+          composerLink: 'https://www.youtube.com/channel/UCMPNkOyomHEpeJ7bTbI8SWA',
+          album: 'SEKAI ALBUM vol.2',
+          image: 'radioassets/世界25NC2.jpg',
+          src: 'radioassets/妄想感傷代償連盟.mp3'
+        },
+        song231: {
+          title: 'ジェヘナ',
+          length: '4:08',
+          composer: '25時、ナイトコードで',
+          composerLink: 'https://www.youtube.com/channel/UCMPNkOyomHEpeJ7bTbI8SWA',
+          album: 'SEKAI ALBUM vol.2',
+          image: 'radioassets/世界25NC2.jpg',
+          src: 'radioassets/ジェヘナ.mp3'
+        },
+        song232: {
+          title: 'フォニイ',
+          length: '3:09',
+          composer: '25時、ナイトコードで',
+          composerLink: 'https://www.youtube.com/channel/UCMPNkOyomHEpeJ7bTbI8SWA',
+          album: 'SEKAI ALBUM vol.2',
+          image: 'radioassets/世界25NC2.jpg',
+          src: 'radioassets/フォニイ.mp3'
+        },
+        song233: {
+          title: '命ばっかり',
+          length: '4:13',
+          composer: '25時、ナイトコードで',
+          composerLink: 'https://www.youtube.com/channel/UCMPNkOyomHEpeJ7bTbI8SWA',
+          album: 'SEKAI ALBUM vol.2',
+          image: 'radioassets/世界25NC2.jpg',
+          src: 'radioassets/命ばっかり.mp3'
+        },
+        song234: {
+          title: 'とても素敵な六月でした',
+          length: '4:44',
+          composer: '25時、ナイトコードで',
+          composerLink: 'https://www.youtube.com/channel/UCMPNkOyomHEpeJ7bTbI8SWA',
+          album: 'SEKAI ALBUM vol.3',
+          image: 'radioassets/世界25NC3.jpg',
+          src: 'radioassets/とても素敵な六月でした.mp3'
+        },
+        song235: {
+          title: '心做し',
+          length: '4:29',
+          composer: '25時、ナイトコードで',
+          composerLink: 'https://www.youtube.com/channel/UCMPNkOyomHEpeJ7bTbI8SWA',
+          album: 'SEKAI ALBUM vol.3',
+          image: 'radioassets/世界25NC3.jpg',
+          src: 'radioassets/心做し.mp3'
+        },
+        song236: {
+          title: '神っぽいな',
+          length: '3:25',
+          composer: '25時、ナイトコードで',
+          composerLink: 'https://www.youtube.com/channel/UCMPNkOyomHEpeJ7bTbI8SWA',
+          album: 'SEKAI ALBUM vol.3',
+          image: 'radioassets/世界25NC3.jpg',
+          src: 'radioassets/神っぽいな.mp3'
+        },
+        song237: {
+          title: 'エンヴィーベイビー',
+          length: '2:17',
+          composer: '25時、ナイトコードで',
+          composerLink: 'https://www.youtube.com/channel/UCMPNkOyomHEpeJ7bTbI8SWA',
+          album: 'SEKAI ALBUM vol.3',
+          image: 'radioassets/世界25NC3.jpg',
+          src: 'radioassets/エンヴィーベイビー.mp3'
+        },
+        song238: {
+          title: 'マインドブランド',
+          length: '4:22',
+          composer: '25時、ナイトコードで',
+          composerLink: 'https://www.youtube.com/channel/UCMPNkOyomHEpeJ7bTbI8SWA',
+          album: 'SEKAI ALBUM vol.3',
+          image: 'radioassets/世界25NC3.jpg',
+          src: 'radioassets/マインドブランド.mp3'
+        },
+        song239: {
+          title: 'Shadow Shadow',
+          length: '2:24',
+          composer: '25時、ナイトコードで',
+          composerLink: 'https://www.youtube.com/channel/UCMPNkOyomHEpeJ7bTbI8SWA',
+          album: 'SEKAI ALBUM vol.3',
+          image: 'radioassets/世界25NC3.jpg',
+          src: 'radioassets/ShadowShadow.mp3'
+        },
+        song240: {
+          title: 'Lexapro Doesn_t Work',
+          length: '7:23',
+          composer: 'Sewerslvt (As Cynthoni)',
+          composerLink: 'https://www.youtube.com/@Cynthoni',
+          album: '',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/LDW.mp3'
+        },
+        song241: {
+          title: 'MILITIA',
+          length: '3:33',
+          composer: 'CRIM3S',
+          composerLink: 'https://www.youtube.com/channel/UCGx2fYk9iFvlFrei-xty9HQ',
+          album: 'N/A',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/MILITIA.mp3'
+        },
+        song242: {
+          title: 'Æsir - CHAOS',
+          length: '3:40',
+          composer: 'Æsir',
+          composerLink: '',
+          album: 'Rayark 10th Anniversary Concert Collection(OST)',
+          image: 'radioassets/Æsir.jpg',
+          src: 'radioassets/Chaos.mp3'
+        },
+        song243: {
+          title: 'Æsir - V.',
+          length: '4:10',
+          composer: 'Æsir',
+          composerLink: '',
+          album: 'Rayark 10th Anniversary Concert Collection(OST)',
+          image: 'radioassets/Æsir.jpg',
+          src: 'radioassets/V..mp3'
+        },
+        song244: {
+          title: 'Æsir - CHAOS (Normal and Distorted) + V (Triple Mix) Shinamika Edit Version',
+          length: '8:52',
+          composer: 'Æsir (Edit by Shinamika)',
+          composerLink: '',
+          album: 'Rayark 10th Anniversary Concert Collection(OST)',
+          image: 'radioassets/Velno.png',
+          src: 'radioassets/Æsir-CHAOS.mp3'
+        },
+        song245: {
+          title: 'Pictured As Perfect and Plus',
+          length: '8:52',
+          composer: 'Frums',
+          composerLink: 'https://www.youtube.com/channel/UCexygOZm9iV4oXTH3On6PCA',
+          album: 'N/A',
+          image: 'radioassets/PP+.jpg',
+          src: 'radioassets/PP+.mp3'
+        },
+        song246: {
+          title: 'HALL',
+          length: '8:52',
+          composer: 'Frums',
+          composerLink: 'https://www.youtube.com/channel/UCexygOZm9iV4oXTH3On6PCA',
+          album: 'N/A',
+          image: 'radioassets/.png',
+          src: 'radioassets/HALL.mp3'
+        },
+        song247: {
+          title: 'XNOR XNOR XNOR',
+          length: '8:52',
+          composer: 'Frums',
+          composerLink: 'https://www.youtube.com/channel/UCexygOZm9iV4oXTH3On6PCA',
+          album: 'Metacontinues',
+          image: 'radioassets/XNORXNORXNOR.jpg',
+          src: 'radioassets/XNORXNORXNOR.mp3'
+        },
+        song248: {
+          title: 'wing',
+          length: '8:52',
+          composer: 'Frums',
+          composerLink: 'https://www.youtube.com/channel/UCexygOZm9iV4oXTH3On6PCA',
+          album: 'vignette',
+          image: 'radioassets/vignette.jpg',
+          src: 'radioassets/wing.mp3'
+        },
+        song249: {
+          title: 'END OF SYSTEM',
+          length: '2:31',
+          composer: 'Frums',
+          composerLink: 'https://www.youtube.com/channel/UCexygOZm9iV4oXTH3On6PCA',
+          album: 'vignette',
+          image: 'radioassets/vignette.jpg',
+          src: 'radioassets/ENDOFSYSTEM.mp3'
+        },
+        song250: {
+          title: 'of Ambrosia',
+          length: '8:52',
+          composer: 'Frums',
+          composerLink: 'https://www.youtube.com/channel/UCexygOZm9iV4oXTH3On6PCA',
+          album: 'N/A',
+          image: 'radioassets/.png',
+          src: 'radioassets/ofAmbrosia.mp3'
+        },
+        song251: {
+          title: 'ダイダイダイダイダイキライ',
+          length: '2:34',
+          composer: '雨良 Amala',
+          composerLink: 'https://www.youtube.com/channel/UCeBuESc6vN_IiFR3je4NYTg',
+          album: 'None',
+          image: 'radioassets/ダイダイダイダイダイキライ.jpg',
+          src: 'radioassets/ダイダイダイダイダイキライ.mp3'
+        },
+        song252: {
+          title: 'ヒアソビ(feat. 初音ミク)',
+          length: '4:07',
+          composer: 'かめりあ',
+          composerLink: 'https://www.youtube.com/@Cametek.CamelliaOfficial',
+          album: '',
+          image: 'radioassets/ヒアソビミク.jpg',
+          src: 'radioassets/ヒアソビミク.mp3'
+        },
+        song253: {
+          title: 'ヒアソビ(feat. 重音テト)',
+          length: '4:07',
+          composer: 'かめりあ',
+          composerLink: 'https://www.youtube.com/@Cametek.CamelliaOfficial',
+          album: '',
+          image: 'radioassets/ヒアソビテト.jpg',
+          src: 'radioassets/ヒアソビテト.mp3'
+        },
+        song254: {
+          title: 'Bad Apple!!',
+          length: '3:52',
+          composer: 'Alstroemeria Records',
+          composerLink: 'https://www.youtube.com/@AlstroemeriaRecords',
+          album: 'N/A',
+          image: 'radioassets/BadApple!!.jpg',
+          src: 'radioassets/BadApple!!.mp3',
+          video: 'radioassets/BadApple!!.mp4',
+          visualizer: {
+            barBackground: 'linear-gradient(to top, #ffffff, #000000)',
+            glow: 'rgba(255, 255, 255, 0.7)'
+          }
+        },
+        song255: {
+          title: 'Self vs Self',
+          length: '4:45',
+          composer: 'Pendulum',
+          composerLink: 'https://www.youtube.com/channel/UCP2uxfZ9lfeqY2nkUkoPtvg',
+          album: 'Immersion',
+          image: 'radioassets/Immersion.jpg',
+          src: 'radioassets/SelfVSSelf.mp3'
+        },
+        song256: {
+          title: 'Nhelv',
+          length: '2:42',
+          composer: 'Silentroom × Shun',
+          composerLink: 'https://www.youtube.com/channel/UCPEQ8XPcRQQdPsrNRkuyuAw',
+          album: 'Rainbow Frontier',
+          image: 'radioassets/NHELV.jpg',
+          src: 'radioassets/Nhelv.mp3'
+        },
+        song257: {
+          title: 'Superluminal',
+          length: '5:44',
+          composer: 'ProtoShredanoid',
+          composerLink: 'https://www.youtube.com/channel/UCqEv30EMvNwn51gSEfUBcYA',
+          album: 'The Cosmic Balance',
+          image: 'radioassets/TheCosmicBalance.jpg',
+          src: 'radioassets/Superluminal.mp3'
+        },
+        song258: {
+          title: 'what we did in the desert',
+          length: '4:27',
+          composer: 'eightiesheadachetape',
+          composerLink: 'https://www.youtube.com/channel/UCOpVvbdPbU0MmiMfK7TtjOw',
+          album: 'for a while',
+          image: 'radioassets/forawhile.jpg',
+          src: 'radioassets/whatwedidinthedesert.mp3'
+        },
+        song259: {
+          title: 'Youre Mine',
+          length: '6:18',
+          composer: 'Carpenter Brut',
+          composerLink: 'https://www.youtube.com/channel/UCPVnLrkvF3M_H1NTOsMvgrA',
+          album: 'Furi (Original Game Soundtrack)',
+          image: 'radioassets/FURI.jpg',
+          src: 'radioassets/YoureMine.mp3'
+        },
+        song260: {
+          title: 'Triple Rush',
+          length: '3:53',
+          composer: 'K-391',
+          composerLink: 'https://www.youtube.com/channel/UC1XoTfl_ctHKoEbe64yUC_g',
+          album: 'Hello, World',
+          image: 'radioassets/HELLOWORLDTRIPLE.jpg',
+          src: 'radioassets/TripleRush.mp3'
+        },
+        song261: {
+          title: 'モエチャッカファイア',
+          length: '2:36',
+          composer: 'issey, 若山詩音 (エレン・ジョー)',
+          composerLink: 'https://www.youtube.com/channel/UC25MbIGo_hLcyFCI8UbVbsA',
+          album: 'None',
+          image: 'radioassets/エレン・ジョー.jpg',
+          src: 'radioassets/モエチャッカファイア.mp3',
+          video: 'radioassets/モエチャッカファイア.mp4'
+        },
+        song262: {
+          title: '銀河系まで飛んで行け！',
+          length: '3:19',
+          composer: 'キャンディーズ',
+          composerLink: 'https://www.youtube.com/channel/UC_Jjq7xpoyWc0MUe82LNiiw',
+          album: 'None',
+          image: 'radioassets/キャンディーズ.jpg',
+          src: 'radioassets/キャンディーズ〜「銀河系まで飛んで行け!」.mp3'
+        },
+        song263: {
+          title: 'ダーリンダンス',
+          length: '3:27',
+          composer: 'かいりきベア',
+          composerLink: 'https://www.youtube.com/channel/UCp13SxKXbhCS0lb6Ty774iQ',
+          album: 'ダーリンシンドローム',
+          image: 'radioassets/ダーリンダンス.jpg',
+          src: 'radioassets/ダーリンダンス.mp3'
+        },
+        song264: {
+          title: 'Iceborn',
+          length: '3:27',
+          composer: 'Aoi Sumito',
+          composerLink: 'https://www.youtube.com/channel/UCCUdJwLGFzLJHz6eXR9Z9TA',
+          album: 'Cruel Wounds',
+          image: 'radioassets/Iceborn.png',
+          src: 'radioassets/Iceborn.mp3'
+        },
+        song265: {
+          title: 'War Cry',
+          length: '2:30',
+          composer: '6th',
+          composerLink: '',
+          album: 'Illegal Wave Records',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/WarCry.mp3'
+        },
+        song267: {
+          title: '妖',
+          length: '6:21',
+          composer: 'Betwixt & Between vs. Teranoid',
+          composerLink: 'https://www.youtube.com/channel/UC5jabKnuBnGTYso9A7a6EdQ',
+          album: 'Teranoid Overground Edition 1.04',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/妖.mp3'
+        },
+        song268: {
+          title: 'RENATUS',
+          length: '5:17',
+          composer: 'Ginkiha',
+          composerLink: 'https://www.youtube.com/channel/UCk2cDMs2usCd9Q9b128So9Q',
+          album: 'Driven De:st-ructure 10',
+          image: 'radioassets/Driven_Dest-ructure10.jpg',
+          src: 'radioassets/RENATUS.mp3'
+        },
+        song269: {
+          title: 'Bipolar',
+          length: '4:07',
+          composer: 'Mameyudoufu',
+          composerLink: 'https://www.youtube.com/c/Mameyudoufu',
+          album: 'Driven De:st-ructure 10',
+          image: 'radioassets/Driven_Dest-ructure10.jpg',
+          src: 'radioassets/Bipolar.mp3'
+        },
+        song270: {
+          title: 'Bluenation',
+          length: '4:07',
+          composer: 'yaseta',
+          composerLink: 'https://www.youtube.com/channel/UCG3THB9_aWc7cPe9gtHholA',
+          album: 'Vivid Hardcore 3',
+          image: 'radioassets/VividHardcore3.jpg',
+          src: 'radioassets/Bluenation.mp3'
+        },
+        song271: {
+          title: 'Ordeal',
+          length: '5:58',
+          composer: 'void (Mournfinale)',
+          composerLink: 'https://www.youtube.com/channel/UC-PaOYNrCHRc1pQYPXgTJEg',
+          album: 'Disclude',
+          image: 'radioassets/Disclude.jpg',
+          src: 'radioassets/Ordeal.mp3'
+        },
+        song272: {
+          title: 'Aegleseeker, over the Horizon',
+          length: '5:38',
+          composer: 'Silentroom',
+          composerLink: 'https://www.youtube.com/channel/UCPEQ8XPcRQQdPsrNRkuyuAw',
+          album: 'Arcaea: Memories of Myth',
+          image: 'radioassets/ArcaeaMemoriesofMyth.jpg',
+          src: 'radioassets/Aegleseeker,overtheHorizon.mp3'
+        },
+        song273: {
+          title: '愛の詩 (初音ミク)',
+          length: '3:39',
+          composer: 'LamazeP',
+          composerLink: 'https://www.youtube.com/channel/UCsFCD8G80_achmqcPEidGAw',
+          album: 'I say love',
+          image: 'radioassets/Isaylove.jpg',
+          src: 'radioassets/愛の詩.mp3'
+        },
+        song274: {
+          title: 'Misty Memory (Day Version)',
+          length: '4:43',
+          composer: '塞壬唱片-MSR',
+          composerLink: 'https://www.youtube.com/channel/UCzow4LPT9IunlkFdt4Y0-FQ',
+          album: '火山旅夢 (遊戲原聲帶)',
+          image: 'radioassets/MistyMemory.jpg',
+          src: 'radioassets/MistyMemory.mp3',
+          lyrics: [
+            [14.08, 4.57, "It's not fair"], [18.65, 4.50, "It's not fair"], [23.15, 4.62, "It's not fair"],
+            [27.77, 1.65, "It's not fair"], [29.42, 2.99, "I don't wanna have to wake up from this dream"],
+            [32.41, 2.70, "When you hold me, cozy"], [35.11, 6.33, "It sweetens up my life with such bliss"],
+            [41.44, 3.42, "When you warm me rosy"], [44.86, 4.56, "It's like my heart is gently sun-kissed"],
+            [49.42, 2.80, "You're the one"], [52.22, 7.81, "The setting sun I'll long for, 'til kingdom come"],
+            [60.03, 3.08, "Please don't leave me lonely"], [63.11, 6.36, "Please don't just fade away with my stolen heart"],
+            [69.47, 3.06, "You change like the seasons"], [72.53, 6.01, "But you always feel like home somehow"],
+            [78.54, 3.69, "Your every touch deepens"], [82.23, 7.25, "The void in my heart that's missing you"],
+            [89.48, 1.67, "It's no fair"], [91.15, 7.54, "I don't wanna have to wake up from this daydream, you're my daydream"],
+            [98.69, 1.55, "It's no fair"], [100.24, 7.55, "I don't wanna have to wake up from this daydream, you're my daydream"],
+            [107.79, 2.28, "Anywhere I go, I'll miss you"], [110.07, 2.21, "Anywhere I go, I'll miss you"],
+            [112.28, 4.60, "Should've taken home more than a bittersweet memory"],
+            [116.88, 2.22, "Anywhere I go, I'll miss you"], [119.10, 2.33, "Anywhere I go, I'll miss you"],
+            [121.43, 5.87, "Will you sing along to all my bittersweet melodies?"], [127.30, 17.07, ""],
+            [144.37, 3.29, "No, I still can't seem to"], [147.66, 5.81, "Sing more than blues when it's time for my verse"],
+            [153.47, 3.34, "It's true that I need you"], [156.81, 4.63, "To turn my blues into bursting fireworks"],
+            [161.44, 2.88, "You're the one"], [164.32, 7.45, "The setting sun I'll long for, 'til kingdom come"],
+            [171.77, 3.44, "I'm wishing I could speed through"], [175.21, 5.14, "All of the days that we have to be apart"],
+            [180.35, 4.13, "You fade like (fade like)"], [184.48, 4.55, "Like the sunset (sunset)"],
+            [189.03, 4.56, "Yet you stay light (stay light)"], [193.59, 4.06, "Like the sunset (sunset)"],
+            [197.65, 5.21, "I'm amazed how you change like the seasons"],
+            [202.86, 5.95, "But you always feel like home somehow"], [208.81, 3.57, "Your every touch deepens"],
+            [212.38, 5.09, "The void in my heart that's missing you"], [217.47, 1.72, "It's no fair"],
+            [219.19, 7.32, "I don't wanna have to wake up from this daydream, you're my daydream"],
+            [226.51, 1.69, "It's no fair"], [228.20, 7.52, "I don't wanna have to wake up from this daydream, you're my daydream"],
+            [235.72, 2.37, "Anywhere I go, I'll miss you"], [238.09, 2.17, "Anywhere I go, I'll miss you"],
+            [240.26, 4.56, "Should've taken home more than a bittersweet memory"],
+            [244.82, 2.31, "Anywhere I go, I'll miss you"], [247.13, 2.32, "Anywhere I go, I'll miss you"],
+            [249.45, 8.15, "Will you sing along to all my bittersweet melodies?"], [257.60, 4.51, "Ooh-ooh"],
+            [262.11, 5, "The daydream, ooh-ooh, ooh-ooh"]
+          ].map(([start, duration, lyric]) => ({
+            start,
+            duration,
+            lyric,
+            fontFamily: 'Dancing Script, cursive',
+            effects: { wavy: true, intensity: 0.15 }
+          }))
+        },
+        song275: {
+          title: 'Effervescence',
+          length: '2:59',
+          composer: '塞壬唱片-MSR',
+          composerLink: 'https://www.youtube.com/channel/UCzow4LPT9IunlkFdt4Y0-FQ',
+          album: '火山旅夢 (遊戲原聲帶)',
+          image: 'radioassets/MistyMemory.jpg',
+          src: 'radioassets/Effervescence.mp3'
+        },
+        song276: {
+          title: 'Lost in time',
+          length: '6:12',
+          composer: 'K1llbot (ft. Suzu)',
+          composerLink: 'https://www.youtube.com/@SuzuDumb',
+          album: 'N/A',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/Lostintime.mp3'
+        },
+        song277: {
+          title: 'NOT CUTE ANYMORE',
+          length: '1:42',
+          composer: 'ILLIT',
+          composerLink: 'https://www.youtube.com/channel/UCEpFoWeCMCo5z3EvWaz6hQQ',
+          album: 'Holiday Remixes',
+          image: 'radioassets/NOTCUTEANYMORE.jpg',
+          src: 'radioassets/NOTCUTEANYMORE.mp3'
+        },
+        song278: {
+          title: 'Two Different Worlds',
+          length: '2:21',
+          composer: 'KoruSe',
+          composerLink: 'https://www.youtube.com/channel/UCMUhB-4vAsrznMqH0nMdmQg',
+          album: 'Two Different Worlds',
+          image: 'radioassets/TwoDifferentWorlds.jpg',
+          src: 'radioassets/TwoDifferentWorlds.mp3'
+        },
+        song279: {
+          title: 'sustain++;',
+          length: '6:00',
+          composer: 'Mili',
+          composerLink: 'https://www.youtube.com/channel/UCVh47EKH9VLresRqiYi9txw',
+          album: 'Ghost In The Shell: SAC_2045',
+          image: 'radioassets/sustain++;.jpg',
+          src: 'radioassets/sustain++;.mp3'
+        },
+        song280: {
+          title: 'Orthocanna (PODA Remix)',
+          length: '4:47',
+          composer: 'Zekk',
+          composerLink: 'https://www.youtube.com/channel/UCC4HG1lttnvXMSyRtokDV7g',
+          album: 'Orthocanna (PODA Remix)',
+          image: 'radioassets/Orthocanna_(PODA_Remix).jpg',
+          src: 'radioassets/Orthocanna_(PODA_Remix).mp3'
+        },
+        song281: {
+          title: 'Paved Garden',
+          length: '4:00',
+          composer: 'T+Pazolite & ginkiha & Hommarju',
+          composerLink: 'https://www.youtube.com/channel/UCAfQ5CojppHVIiLwuRDBzTg',
+          album: 'Crossing Delta (Cafe D)',
+          image: 'radioassets/crossingD.jpg',
+          src: 'radioassets/PavedGarden.mp3'
+        },
+        song282: {
+          title: 'Jump In',
+          length: '1:30',
+          composer: '高橋李依 & 豊崎愛生',
+          composerLink: 'https://www.youtube.com/channel/UC1pIBYhxyqw-iVVVUZdW3Eg',
+          album: 'Konosuba: An Explosion On This Wonderful World! (Ending OST)',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/KonosubaJUMPIN.mp3',
+          video: 'radioassets/JumpIn.mp4'
+        },
+        song283: {
+          title: 'More One Night',
+          length: '3:37',
+          composer: '水瀬いのり & 久保ユリカ',
+          composerLink: 'https://www.youtube.com/channel/UC6NxQJt-TikdwofjNUHdKUQ',
+          album: 'Girls Last Tour',
+          image: 'radioassets/MoreOneNightGLT.jpg',
+          src: 'radioassets/MoreOneNight.mp3'
+        },
+        song284: {
+          title: 'Just a Boy',
+          length: '3:15',
+          composer: 'DrINsaNE',
+          composerLink: 'https://www.youtube.com/channel/UC0P3n0PePK4VPlYPeJpufJw',
+          album: 'Just a Boy',
+          image: 'radioassets/justaboy.jpg',
+          src: 'radioassets/JustaBoy.mp3'
+        },
+        song285: {
+          title: 'SNOW FALLS IN NIGHTCITY (BMS Version)',
+          length: '2:17',
+          composer: 'Gmtn. (Gumtune)',
+          composerLink: '',
+          album: 'Gumtune',
+          image: 'radioassets/gmtn.jpg',
+          src: 'radioassets/gmtn._-_SNOW_FALLS_IN_NIGHTCITY_(BMS_Version).mp3'
+        },
+        song286: {
+          title: '825 hp',
+          length: '3:37',
+          composer: 'Exodia',
+          composerLink: 'https://www.youtube.com/channel/UCTdZca6iApvnPGS0RyRFaKw',
+          album: '825 hp',
+          image: 'radioassets/825hp.jpg',
+          src: 'radioassets/825hp.mp3'
+        },
+        song287: {
+          title: 'Explosive Heart',
+          length: '3:30',
+          composer: '内田彩',
+          composerLink: 'https://www.youtube.com/channel/UCkDJ9CSu0RPi11SqkIpsNjw',
+          album: 'Explosive Heart (戦隊レッド 異世界で冒険者になる)',
+          image: 'radioassets/戦隊レッド.jpg',
+          src: 'radioassets/ExplosiveHeart.mp3',
+          video: 'radioassets/ExplosiveHeart戦隊レッド.mp4'
+        },
+        song288: {
+          title: '勇者',
+          length: '3:24',
+          composer: 'YOASOBI',
+          composerLink: 'https://www.youtube.com/channel/UCvpredjG93ifbCP1Y77JyFA',
+          album: '勇者 (葬送のフリーレン)',
+          image: 'radioassets/勇者.jpg',
+          src: 'radioassets/勇者.mp3',
+          video: 'radioassets/勇者.mp4'
+        },
+        song289: {
+          title: '晴る',
+          length: '4:43',
+          composer: 'ヨルシカ',
+          composerLink: 'https://www.youtube.com/channel/UCRIgIJQWuBJ0Cv_VlU3USNA',
+          album: 'second person (葬送のフリーレン)',
+          image: 'radioassets/勇者.jpg',
+          src: 'radioassets/晴る.mp3',
+          video: 'radioassets/晴る.mp4'
+        },
+        song290: {
+          title: 'あぶく',
+          length: '3:54',
+          composer: 'ヨルシカ',
+          composerLink: 'https://www.youtube.com/channel/UCRIgIJQWuBJ0Cv_VlU3USNA',
+          album: 'Bubble',
+          image: 'radioassets/Bubble.jpg',
+          src: 'radioassets/あぶく.mp3',
+          video: 'radioassets/あぶく.mp4'
+        },
+        song291: {
+          title: 'lulu.',
+          length: '3:37',
+          composer: 'Mrs. GREEN APPLE',
+          composerLink: 'https://www.youtube.com/channel/UCpFgmZm65yOU5X-hmWkWjuw',
+          album: 'lulu. (葬送のフリーレン)',
+          image: 'radioassets/勇者.jpg',
+          src: 'radioassets/lulu..mp3',
+          video: 'radioassets/lulu..mp4'
+        },
+        song292: {
+          title: 'STYX HELIX',
+          length: '4:49',
+          composer: 'MYTH & ROID',
+          composerLink: 'https://www.youtube.com/channel/UCq2C9P2hxxOEDfQ8oinEbJg',
+          album: 'eYe_s',
+          image: 'radioassets/STYXHELIX.jpg',
+          src: 'radioassets/STYXHELIX.mp3',
+        },
+        song293: {
+          title: 'Stay Alive ～Regain～',
+          length: '4:54',
+          composer: '高橋李依',
+          composerLink: 'https://www.youtube.com/channel/UCqWWFlJOTJA6dGo90YODoTg',
+          album: 'Stay Alive ～Regain～ (Re:ゼロから始める異世界生活)',
+          image: 'radioassets/EMILIA.jpg',
+          src: 'radioassets/StayAlive～Regain～.mp3',
+        },
+        song294: {
+          title: 'Stay Alive',
+          length: '4:27',
+          composer: '高橋李依',
+          composerLink: 'https://www.youtube.com/channel/UCqWWFlJOTJA6dGo90YODoTg',
+          album: 'Stay Alive (Re:ゼロから始める異世界生活)',
+          image: 'radioassets/StayAlive.jpg',
+          src: 'radioassets/StayAlive.mp3',
+        },
+        song295: {
+          title: '承認欲求',
+          length: '3:45',
+          composer: '96neko',
+          composerLink: 'https://www.youtube.com/channel/UCwu15I0KWOI6Xbe2Uziee4A',
+          album: 'ネガポジアングラー (ED)',
+          image: 'radioassets/承認欲求.jpg',
+          src: 'radioassets/承認欲求.mp3',
+        },
+        song296: {
+          title: '世界輪廻',
+          length: '3:59',
+          composer: 'Unlucky Morpheus',
+          composerLink: 'https://www.youtube.com/channel/UCKQPvkXu59Ei4nHyl83dF2g',
+          album: 'Why Does Nobody Remember Me in This World? (OP)',
+          image: 'radioassets/UMWDNRMiT世界輪廻.jpg',
+          src: 'radioassets/世界輪廻.mp3',
+          video: 'radioassets/UMWDNRMiT世界輪廻.mp4'
+        },
+        song297: {
+          title: 'Hope Rewrites',
+          length: '3:02',
+          composer: 'Kobaryo',
+          composerLink: 'https://www.youtube.com/channel/UCdOEmZem1Bn_V84wBiFWN6g',
+          album: 'Hardcore Syndrome 20 (TANO*C)',
+          image: 'radioassets/koboc.jpg',
+          src: 'radioassets/HOPEREWRITES.mp3',
+        },
+        song298: {
+          title: 'heart 2 heart',
+          length: '5:22',
+          composer: 'Aiobahn',
+          composerLink: 'https://www.youtube.com/channel/UC3XZCxTQ55JkT35W27Jtbyg',
+          album: 'all connected',
+          image: 'radioassets/allconnected.png',
+          src: 'radioassets/heart2heart.mp3',
+        },
+        song299: {
+          title: 'Lost Desire',
+          length: '2:40',
+          composer: 'Powerless (feat. Sennzai)',
+          composerLink: 'https://www.youtube.com/channel/UCIIJjephXPaMihtkDoWwMtw',
+          album: 'Oraculum',
+          image: 'radioassets/Oraculum.jpg',
+          src: 'radioassets/LostDesire.mp3',
+        },
+        song300: {
+          title: 'Trainwreck of Electro Swing (Remix)',
+          length: '4:07',
+          composer: 'Pascal Michael Stiefel',
+          composerLink: 'https://www.youtube.com/channel/UCtoVb-LhGhycdJc5IOBDEVA',
+          album: 'A Hat in Time (Seal the Deal + Nyakuza Metro)',
+          image: 'radioassets/AHATINTIME.jpg',
+          src: 'radioassets/TrainwreckofElectroSwing(Remix).mp3'
+        },
+        song301: {
+          title: 'artefatto vita',
+          length: '5:38',
+          composer: 'Gmtn. (Gumtune)',
+          composerLink: 'https://www.youtube.com/channel/UCjNM_7bV4ETuhiXAtI-W0FA',
+          album: 'Gumtune',
+          image: 'radioassets/illegalparadise.png',
+          src: 'radioassets/artefattovita.mp3'
+        },
+        song302: {
+          title: '幸なる旋律',
+          length: '4:35',
+          composer: 'Gmtn. (Gumtune)',
+          composerLink: 'https://www.youtube.com/channel/UCjNM_7bV4ETuhiXAtI-W0FA',
+          album: 'Gumtune',
+          image: 'radioassets/gmtn.jpg',
+          src: 'radioassets/thesolitarymelody.mp3'
+        },
+        song303: {
+          title: 'Ender Ember',
+          length: '4:01',
+          composer: 'MYTH & ROID',
+          composerLink: 'https://www.youtube.com/channel/UCq2C9P2hxxOEDfQ8oinEbJg',
+          album: 'Ender Ember',
+          image: 'radioassets/enderember.jpg',
+          src: 'radioassets/EnderEmber.mp3',
+        },
+        song304: {
+          title: 'Voyaging Star_s Farewell',
+          length: '3:45',
+          composer: 'Wuthering Waves',
+          composerLink: 'https://www.youtube.com/channel/UCjLcZ_R6pWxCYwmZz6lQsLQ',
+          album: 'The Night The Stars Left No Trail',
+          image: 'radioassets/WWTNTSLNT.jpg',
+          src: 'radioassets/VoyagingStar_sFarewell.mp3',
+        },
+        song305: {
+          title: 'восемнадцать',
+          length: '3:03',
+          composer: 'paywall',
+          composerLink: 'https://www.youtube.com/channel/UCaNgz1WnpcpJEu5aYy0RZsA',
+          album: '18',
+          image: 'radioassets/18.jpg',
+          src: 'radioassets/восемнадцать.mp3',
+        },
+        song306: {
+          title: 'GGEZ',
+          length: '2:33',
+          composer: 'Naien Nuen & SUGAR',
+          composerLink: 'https://www.youtube.com/channel/UCoUYc8JpT-_fOEc2HV6OMrw',
+          album: 'GGEZ',
+          image: 'radioassets/GGEZ.jpg',
+          src: 'radioassets/GGEZ.mp3',
+        },
+        song307: {
+          title: 'Saving Light',
+          length: '3:45',
+          composer: 'Wuthering Waves',
+          composerLink: 'https://www.youtube.com/channel/UCjLcZ_R6pWxCYwmZz6lQsLQ',
+          album: 'Saving Light',
+          image: 'radioassets/SavingLight.jpg',
+          src: 'radioassets/SavingLight.mp3',
+        },
+        song308: {
+          title: 'DEMON_S DICE',
+          length: '4:22',
+          composer: 'Aiobahn & DEMONDICE',
+          composerLink: 'https://www.youtube.com/channel/UC3XZCxTQ55JkT35W27Jtbyg',
+          album: 'DEMON_S SHOT (PUKEY GODDESS SHOT TRICK/DRUNKEN GODDESS REFLUX OST)',
+          image: 'radioassets/DEMONSSHOT.jpg',
+          src: 'radioassets/DEMONSSHOT.mp3',
+          video: 'radioassets/DEMONSSHOT.mp4'
+        },
+        song309: {
+          title: 'フラジール',
+          length: '3:45',
+          composer: '向日葵',
+          composerLink: 'https://www.youtube.com/channel/UCwj5DSqCKt0TN8R5WSwI-jg',
+          album: 'フラジール',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/フラジール.mp3',
+        },
+        song310: {
+          title: '驫鹿 ～とりぷるばか～',
+          length: '4:05',
+          composer: 'LamazeP',
+          composerLink: 'https://www.youtube.com/channel/UCsFCD8G80_achmqcPEidGAw',
+          album: '～とりぷるばか～',
+          image: 'radioassets/toripurubaka.jpg',
+          src: 'radioassets/toripurubaka.mp3'
+        },
+        song311: {
+          title: 'Wish (Inst.)',
+          length: '3:57',
+          composer: '최유리',
+          composerLink: 'https://www.youtube.com/channel/UCyUnjor6wyRA2Xt3fFwnf6w',
+          album: 'Hometown Cha-Cha-Cha (OST)',
+          image: 'radioassets/wish.jpg',
+          src: 'radioassets/wish.mp3'
+        },
+        song312: {
+          title: 'Homesick',
+          length: '4:38',
+          composer: 'BENZAMIN (Prod. by Primary)',
+          composerLink: 'https://www.youtube.com/channel/UCEdLlEMVtJgf4VYczOZUjvg',
+          album: 'Weak Hero Class (OST)',
+          image: 'radioassets/weakheroclass.jpg',
+          src: 'radioassets/homesick.mp3'
+        },
+        song313: {
+          title: 'モミアゲヲシャカアゲヲ',
+          length: '3:27',
+          composer: 'ぬゝ',
+          composerLink: 'https://www.youtube.com/channel/UCoCmygyRLVNZgawE-Nkvccg',
+          album: 'モミアゲヲシャカアゲヲ',
+          image: 'radioassets/mayonaisefriedchicken.png',
+          src: 'radioassets/モミアゲヲシャカアゲヲ.mp3'
+        },
+        song314: {
+          title: 'Bring Me Back',
+          length: '3:22',
+          composer: 'Zekk',
+          composerLink: 'https://www.youtube.com/channel/UCC4HG1lttnvXMSyRtokDV7g',
+          album: 'Bring Me Back',
+          image: 'radioassets/BringMeBack.png',
+          src: 'radioassets/BringMeBack.mp3'
+        },
+        song315: {
+          title: 'Sunken Silhouettes',
+          length: '2:38',
+          composer: 'Wuthering Waves',
+          composerLink: 'https://www.youtube.com/channel/UCjLcZ_R6pWxCYwmZz6lQsLQ',
+          album: 'Rustbound Trail, Westbound',
+          image: 'radioassets/RBTWB.jpg',
+          src: 'radioassets/sunkensilhouettes.mp3',
+        },
+        song316: {
+          title: 'Revelation',
+          length: '2:35',
+          composer: 'Silver Palace',
+          composerLink: '',
+          album: '',
+          image: 'radioassets/.jpg',
+          src: 'radioassets/Revelation.mp3',
+        },
+        // Songs after 300 are by futret & Renard(and her aliases), then vivivivivi after that I will add other songs (and before that I will go through all SG songs)
+      };
+    </script>
+    <script>
+      (() => {
+        const select = document.getElementById('songSelect');
+        const search = document.getElementById('songSearch');
+        const wrapper = document.querySelector('.track-select-wrap');
+        const trigger = wrapper.querySelector('.track-select-trigger');
+        const current = trigger.querySelector('.track-select-current');
+        const menu = wrapper.querySelector('.track-menu');
+        const options = [...select.options].filter(option => option.value);
+        const formatSongField = value => String(value ?? '').replace(/_/g, "'");
+
+        function getSongDetails(option) {
+          const song = songData[option.value] || {};
+          const title = formatSongField(song.title || option.textContent.trim());
+          const artist = formatSongField(song.composer || option.textContent.trim().split(' - ').slice(-1)[0] || 'Unknown Artist');
+          const album = song.album && song.album !== 'None' ? formatSongField(song.album) : '';
+          const optionText = formatSongField(option.textContent);
+          return { title, artist, album, searchText: `${optionText} ${title} ${artist} ${album}`.toLocaleLowerCase() };
+        }
+
+        function closeMenu() {
+          wrapper.classList.remove('is-open');
+          trigger.setAttribute('aria-expanded', 'false');
+        }
+
+        function setCurrent(option) {
+          const details = getSongDetails(option);
+          current.replaceChildren();
+          const title = document.createElement('span');
+          title.className = 'track-option-title';
+          title.textContent = details.title;
+          const meta = document.createElement('span');
+          meta.className = 'track-option-meta';
+          meta.textContent = [details.artist, details.album].filter(Boolean).join(' · ') || option.textContent.trim();
+          current.append(title, meta);
+        }
+
+        function renderOptions(query = '') {
+          const term = query.trim().toLocaleLowerCase();
+          menu.replaceChildren();
+          const groups = new Map();
+
+          options.forEach(option => {
+            const details = getSongDetails(option);
+            if (term && !details.searchText.includes(term)) return;
+            if (!groups.has(details.artist)) groups.set(details.artist, []);
+            groups.get(details.artist).push({ option, details });
+          });
+
+          [...groups.entries()]
+            .sort(([artistA], [artistB]) => artistA.localeCompare(artistB, undefined, { sensitivity: 'base' }))
+            .forEach(([artist, tracks]) => {
+              const group = document.createElement('div');
+              group.className = 'track-artist-group';
+              group.setAttribute('role', 'group');
+              group.setAttribute('aria-label', artist);
+
+              const heading = document.createElement('div');
+              heading.className = 'track-artist-heading';
+              heading.setAttribute('aria-hidden', 'true');
+              heading.textContent = artist;
+              group.append(heading);
+
+              tracks.forEach(({ option, details }) => {
+                const item = document.createElement('button');
+                item.type = 'button';
+                item.className = 'track-option';
+                item.setAttribute('role', 'option');
+                item.setAttribute('aria-selected', String(option.value === select.value));
+                const title = document.createElement('span');
+                title.className = 'track-option-title';
+                title.textContent = details.title;
+                const meta = document.createElement('span');
+                meta.className = 'track-option-meta';
+                meta.textContent = details.album || option.textContent.trim();
+                item.append(title, meta);
+                item.addEventListener('click', () => {
+                  select.value = option.value;
+                  setCurrent(option);
+                  select.dispatchEvent(new Event('change', { bubbles: true }));
+                  closeMenu();
+                });
+                group.append(item);
+              });
+
+              menu.append(group);
+            });
+        }
+
+        renderOptions();
+        trigger.addEventListener('click', () => {
+          const opening = !wrapper.classList.contains('is-open');
+          wrapper.classList.toggle('is-open', opening);
+          trigger.setAttribute('aria-expanded', String(opening));
+        });
+        search.addEventListener('input', () => {
+          renderOptions(search.value);
+          wrapper.classList.add('is-open');
+          trigger.setAttribute('aria-expanded', 'true');
+        });
+        document.addEventListener('click', event => {
+          if (!wrapper.contains(event.target)) closeMenu();
+        });
+        document.addEventListener('keydown', event => {
+          if (event.key === 'Escape') closeMenu();
+        });
+        select.addEventListener('change', () => {
+          const selected = select.selectedOptions[0];
+          if (selected?.value) setCurrent(selected);
+          renderOptions(search.value);
+        });
+      })();
+    </script>
+    <audio id="THX" src="radioassets/deep_noteTHX.mp3"></audio>
+    <script>
+      window.onload = function() {
+        const sound = document.getElementById("THX");
+        sound.play();
+      }
+    </script>
+    <script src="translations.js"></script>
+    <script src="script.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="settinginfo.js"></script>
+    <script>
+      const currentUser = localStorage.getItem("currentUser");
+      if (currentUser) {
+        document.getElementById("usernameDisplay").textContent = currentUser;
+      } else {
+        window.location.href = "login.html"; // Redirect if not logged in
+      }
+    </script>
+    <script src="click-effects.js"></script>
+  </body>
+</html>
